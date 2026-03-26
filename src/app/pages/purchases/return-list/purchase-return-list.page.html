@@ -1,0 +1,96 @@
+<ion-content class="bg-[#f0f4f8]">
+  <div class="max-w-[95%] mx-auto p-4 sm:p-6 font-sans">
+
+    <div class="mb-4 text-left">
+      <button routerLink="/purchases/return/entry" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-6 flex justify-between items-start">
+      <div>
+        <h2 class="text-2xl font-bold text-[#2d3748] flex items-center gap-3 m-0">
+          <ion-icon name="cart-outline" class="text-3xl text-[#2d3748]"></ion-icon>
+          Purchase Return List
+        </h2>
+        <p class="text-sm text-slate-500 mt-1 ml-10">Manage and track material returns to suppliers</p>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-4 mb-6 flex flex-wrap items-center gap-4">
+
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-semibold text-slate-600">Search</span>
+        <input type="text" [(ngModel)]="searchTerm" (input)="filterReturns()" placeholder="Return # or Supplier..."
+               class="bg-white border border-slate-300 text-sm rounded-md px-3 py-1.5 text-slate-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 w-[200px]">
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-semibold text-slate-600">From</span>
+        <input type="date" [(ngModel)]="fromDate" (change)="filterReturns()"
+               class="bg-white border border-slate-300 text-sm rounded-md px-3 py-1.5 text-slate-700 outline-none focus:border-blue-500">
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="text-sm font-semibold text-slate-600">To</span>
+        <input type="date" [(ngModel)]="toDate" (change)="filterReturns()"
+               class="bg-white border border-slate-300 text-sm rounded-md px-3 py-1.5 text-slate-700 outline-none focus:border-blue-500">
+      </div>
+
+      <button (click)="resetFilters()" class="text-slate-400 hover:text-slate-600 transition-colors">
+        <ion-icon name="refresh-outline" class="text-xl"></ion-icon>
+      </button>
+
+      <div class="ml-auto">
+        <button routerLink="/purchases/return/entry"
+                class="bg-[#e74c3c] hover:bg-[#c0392b] text-white text-sm font-semibold py-2 px-4 rounded-md shadow-sm flex items-center gap-2 transition-colors">
+          <ion-icon name="add-outline"></ion-icon> NEW RETURN
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+      <table class="w-full border-collapse">
+        <thead>
+          <tr class="border-b-2 border-slate-100 bg-slate-50/50">
+            <th class="text-left p-4 text-xs font-bold text-slate-500 uppercase">PR#</th>
+            <th class="text-left p-4 text-xs font-bold text-slate-500 uppercase">Date</th>
+            <th class="text-left p-4 text-xs font-bold text-slate-500 uppercase">Supplier</th>
+            <th class="text-left p-4 text-xs font-bold text-slate-500 uppercase">Ref Bill</th>
+            <th class="text-right p-4 text-xs font-bold text-slate-500 uppercase">Return Amt</th>
+            <th class="text-right p-4 text-xs font-bold text-slate-500 uppercase">Adj Amt</th>
+            <th class="text-right p-4 text-xs font-bold text-slate-500 uppercase font-black text-blue-600">Cash Recv</th>
+            <th class="text-center p-4 text-xs font-bold text-slate-500 uppercase w-[100px]">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of filteredReturns" class="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+            <td class="p-4 text-sm font-bold text-slate-700">{{ r.return_no }}</td>
+            <td class="p-4 text-sm text-slate-600">{{ r.return_date | date:'dd MMM yyyy' }}</td>
+            <td class="p-4 text-sm font-semibold text-[#2c3e50]">{{ r.supplier_name }}</td>
+            <td class="p-4 text-sm text-slate-500">{{ r.ref_bill_no || '-' }}</td>
+            <td class="p-4 text-sm font-bold text-rose-600 text-right">{{ r.gross_return | number:'1.2-2' }}</td>
+            <td class="p-4 text-sm text-slate-600 text-right">{{ r.adj_amount | number:'1.2-2' }}</td>
+            <td class="p-4 text-sm text-blue-600 text-right font-bold">{{ r.cash_received | number:'1.2-2' }}</td>
+            <td class="p-4 text-center whitespace-nowrap">
+              <button [routerLink]="['/purchases/return/edit', r.localId]" class="text-blue-500 hover:bg-blue-50 p-2 rounded-lg transition-colors mr-1">
+                <ion-icon name="create-outline" class="text-lg"></ion-icon>
+              </button>
+              <button (click)="deleteReturn(r.localId)" class="text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors">
+                <ion-icon name="trash-outline" class="text-lg"></ion-icon>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredReturns.length === 0">
+            <td colspan="8" class="text-center py-12 text-slate-400 text-sm italic">No return records found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</ion-content>

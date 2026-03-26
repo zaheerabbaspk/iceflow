@@ -1,0 +1,131 @@
+<ion-content class="bg-[#f1f4f9]">
+  <div class="container">
+    
+    <div class="mb-4 text-left">
+      <button routerLink="/dashboard" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <div class="top-nav">
+      <h2 class="text-2xl font-black text-slate-800 tracking-tight m-0 leading-none">{{ isEdit ? 'Update Supplier' : 'Add Supplier' }}</h2>
+      <button routerLink="/suppliers/list" 
+              class="h-10 px-5 bg-[#1e293b] text-white rounded-xl font-bold flex items-center gap-2 hover:bg-[#0f172a] transition shadow-md active:scale-95">
+        <ion-icon name="list-outline"></ion-icon> Supplier List
+      </button>
+    </div>
+
+    <!-- Expense Note -->
+    <div class="expense-note" *ngIf="!isEdit">
+      <ion-icon name="information-circle" style="font-size: 20px; flex-shrink: 0; margin-top: 2px;"></ion-icon>
+      <div>
+        <strong>Note:</strong> Is supplier ka balance aur tamam payments automatically <strong>Company Expenses</strong> mein calculate ki jayengi.
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="supplierForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Supplier Details Section -->
+      <div class="form-section" [class.edit-active]="isEdit">
+        <div class="section-title">
+          <ion-icon name="business-outline" 
+                    [style.color]="isEdit ? 'var(--edit-blue)' : 'var(--accent)'"
+                    style="font-size: 20px;"></ion-icon> 
+          Supplier Details
+        </div>
+        <div class="grid-layout">
+          <div class="form-group full-width">
+            <label>Supplier / Company Name *</label>
+            <input type="text" formControlName="supplier_name" 
+                   class="input-ctrl" [class.edit-focus]="isEdit"
+                   placeholder="e.g. Pakistan State Oil (PSO)">
+            <div class="text-[10px] font-bold text-red-500 uppercase mt-1" *ngIf="supplierForm.get('supplier_name')?.touched && supplierForm.get('supplier_name')?.invalid">
+              Supplier name is required
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Contact Person</label>
+            <input type="text" formControlName="contact_person" 
+                   class="input-ctrl" [class.edit-focus]="isEdit"
+                   placeholder="e.g. Mr. Zahid">
+          </div>
+          <div class="form-group">
+            <label>Mobile Number *</label>
+            <input type="tel" formControlName="mobile" 
+                   class="input-ctrl" [class.edit-focus]="isEdit"
+                   placeholder="0321-0000000">
+            <div class="text-[10px] font-bold text-red-500 uppercase mt-1" *ngIf="supplierForm.get('mobile')?.touched && supplierForm.get('mobile')?.invalid">
+              Mobile number is required
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accounts & Expense Setup Section -->
+      <div class="form-section expense-section">
+        <div class="section-title">
+          <ion-icon name="document-text-outline" class="text-[#e74c3c]" style="font-size: 20px;"></ion-icon> 
+          Accounts & Expense Setup
+        </div>
+        <div class="grid-layout">
+          <div class="form-group">
+            <label>Category (Expense Type)</label>
+            <div class="custom-dropdown-container">
+              <div class="input-ctrl expense-focus dropdown-trigger" (click)="toggleExpenseDropdown()">
+                <span>{{ supplierForm.get('expense_category')?.value || 'Select Category' }}</span>
+                <ion-icon [name]="isExpenseDropdownOpen ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+              </div>
+              
+              <div class="dropdown-menu" *ngIf="isExpenseDropdownOpen">
+                <div *ngFor="let acc of expenseAccounts" 
+                     class="dropdown-item"
+                     (click)="selectExpenseCategory(acc.account_name)">
+                  <span>{{ acc.account_name }}</span>
+                  <button type="button" class="delete-btn" (click)="deleteExpenseCategory($event, acc.id!)" *ngIf="acc.id">
+                    <ion-icon name="close-circle-outline"></ion-icon>
+                  </button>
+                </div>
+                <div class="p-3 text-center text-xs text-slate-400 font-bold italic" *ngIf="expenseAccounts.length === 0">
+                  No categories found.
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Opening Payable (Rs.)</label>
+            <input type="number" formControlName="opening_balance" 
+                   class="input-ctrl expense-focus"
+                   placeholder="Amount we owe them">
+          </div>
+          <div class="form-group full-width">
+            <label>Office Address</label>
+            <input type="text" formControlName="address" 
+                   class="input-ctrl expense-focus"
+                   placeholder="Full address of supplier">
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Area -->
+      <div class="action-area">
+        <button type="submit" 
+                class="btn-submit"
+                [class.btn-update]="isEdit"
+                [disabled]="isLoading">
+          <ng-container *ngIf="!isLoading">
+            <ion-icon [name]="isEdit ? 'cloud-upload-outline' : 'save-outline'" style="font-size: 22px;"></ion-icon> 
+            {{ isEdit ? 'UPDATE CHANGES' : 'SAVE SUPPLIER & SYNC EXPENSES' }}
+          </ng-container>
+          <ion-spinner *ngIf="isLoading" name="crescent" color="light"></ion-spinner>
+        </button>
+
+        <a routerLink="/suppliers/add" 
+           class="flex items-center justify-center gap-2 text-[#666] font-bold hover:text-red-500 transition-colors text-sm py-2" 
+           *ngIf="isEdit">
+          <ion-icon name="close-outline" class="text-lg"></ion-icon> Cancel Editing
+        </a>
+      </div>
+    </form>
+  </div>
+</ion-content>

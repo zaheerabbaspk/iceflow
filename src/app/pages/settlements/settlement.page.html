@@ -1,0 +1,301 @@
+<ion-content>
+  <div class="main-wrapper">
+    <div class="mb-4 text-left">
+      <button routerLink="/dashboard"
+        class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <div class="flex justify-between items-center mb-6 px-4">
+      <h2 class="text-2xl font-black text-slate-800 m-0 flex items-center gap-3">
+        <ion-icon name="receipt-outline" class="text-blue-600"></ion-icon>
+        Customer Settlements
+      </h2>
+    </div>
+
+    <!-- Filter Section (Legacy Design) -->
+    <div class="filter-section">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+        <div>
+          <label>Select Customer</label>
+          <select [(ngModel)]="filters.customer" class="input-ctrl">
+            <option value="">-- Choose Customer --</option>
+            <option *ngFor="let c of customers" [value]="c.name">{{ c.name }}</option>
+          </select>
+          <div id="quotaStatusDisplay" *ngIf="activeQuota" class="mt-2 text-[11px]">
+            <span class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">
+              Quota: {{ activeQuota.dailyLimit }} Blocks (Used: {{ quotaUsage }})
+            </span>
+          </div>
+        </div>
+        <div>
+          <label>View From</label>
+          <input type="date" [(ngModel)]="filters.from" (change)="fetchLedger()" class="input-ctrl">
+        </div>
+        <div>
+          <label>View To</label>
+          <input type="date" [(ngModel)]="filters.to" (change)="fetchLedger()" class="input-ctrl">
+        </div>
+        <button class="btn-action btn-blue" (click)="fetchLedger()" style="margin-bottom: 15px;">
+          <i class="fa-solid fa-folder-open"></i> OPEN LEDGER
+        </button>
+      </div>
+    </div>
+
+    <!-- Content Layout (1fr 320px) -->
+    <div class="content-layout">
+
+      <!-- Ledger Container -->
+      <div class="ledger-container">
+        <div class="ledger-card" id="ledgerScrollArea">
+          <h3>
+            <i class="fa-solid fa-history" style="color:#3182ce"></i>
+            {{ filters.customer || 'Ledger Details' }}
+          </h3>
+
+          <table class="ledger-table" *ngIf="ledger.length > 0">
+            <thead>
+              <tr>
+                <th rowspan="2">Date</th>
+                <th rowspan="2">Description</th>
+                <th colspan="3" class="text-center bg-blue-50 text-blue-700">Quota Sales</th>
+                <th colspan="3" class="text-center bg-slate-50 text-slate-700">Current Sales</th>
+                <th rowspan="2" class="text-right">Debit</th>
+                <th rowspan="2" class="text-right">Credit</th>
+                <th rowspan="2" class="text-center" *ngIf="!isViewOnly">Actions</th>
+              </tr>
+              <tr class="sub-header">
+                <th class="text-right">Qty</th>
+                <th class="text-right">Rate</th>
+                <th class="text-right">Total</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Rate</th>
+                <th class="text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of ledger">
+                <td>{{ row.date | date:'dd/MM/yyyy' }}</td>
+                <td style="font-size: 10px; max-width: 150px;" class="truncate text-slate-500">{{ row.description }}
+                </td>
+
+                <!-- Quota Cols -->
+                <td class="text-right font-bold text-blue-600">{{ row.quota_qty || '-' }}</td>
+                <td class="text-right text-xs text-blue-400">{{ row.quota_rate || '-' }}</td>
+                <td class="text-right font-black text-blue-700">{{ row.quota_total > 0 ? (row.quota_total | number) :
+                  '-' }}</td>
+
+                <!-- Market Cols -->
+                <td class="text-right font-bold text-slate-600">{{ row.market_qty || '-' }}</td>
+                <td class="text-right text-xs text-slate-400">{{ row.market_rate || '-' }}</td>
+                <td class="text-right font-black text-slate-800">{{ row.market_total > 0 ? (row.market_total | number) :
+                  '-' }}</td>
+
+                <!-- Totals -->
+                <td class="text-right text-success font-black">{{ row.debit > 0 ? (row.debit | number) : '-' }}</td>
+                <td class="text-right text-danger font-black">{{ row.credit > 0 ? (row.credit | number) : '-' }}</td>
+
+                <td class="text-center" *ngIf="!isViewOnly">
+                  <div class="flex justify-center gap-1" *ngIf="!row.isOpeningBalance && row.rawRecords?.length === 1">
+                    <button class="p-1.5 bg-slate-50 text-blue-500 rounded hover:bg-blue-50 transition-colors"
+                      (click)="editLedgerRow(row.rawRecords[0])">
+                      <i class="fa-solid fa-edit"></i>
+                    </button>
+                    <button class="p-1.5 bg-slate-50 text-red-500 rounded hover:bg-red-50 transition-colors"
+                      (click)="confirmDeleteLedgerRow(row.rawRecords[0])">
+                      <i class="fa-solid fa-trash-alt"></i>
+                    </button>
+                  </div>
+                  <span *ngIf="row.rawRecords?.length > 1" class="text-[10px] text-slate-400 italic">Grouped</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div *ngIf="ledger.length === 0" style="text-align:center; padding:100px; color:#a0aec0;">
+            <i class="fa-solid fa-file-invoice" style="font-size:40px; margin-bottom:10px;"></i>
+            <p>Load customer ledger to see records</p>
+          </div>
+        </div>
+
+        <div class="summary-footer" style="display: flex; gap: 20px; flex-wrap: wrap;">
+          <span>Total Blocks: <strong style="color: #2c3e50;">{{ totalBlocks | number }}</strong></span>
+          <span>Total Billing: <strong style="color: #3182ce;">Rs. {{ summary.debit | number }}</strong></span>
+          <span>Total Received: <strong style="color: #38a169;">Rs. {{ summary.credit | number }}</strong></span>
+          <span>Balance: <strong [class.text-danger]="summary.balance > 0"
+              [class.text-success]="summary.balance <= 0">Rs. {{ summary.balance | number }}</strong></span>
+        </div>
+      </div>
+
+      <!-- Side Panels -->
+      <div class="side-panels">
+
+        <!-- Apply Rates Panel -->
+        <div class="rate-panel" *ngIf="!isViewOnly">
+          <h4><i class="fa-solid fa-percentage" style="color:var(--accent-success)"></i> Apply Rates</h4>
+          <label>Start / End Date</label>
+          <div class="date-row">
+            <input type="date" [(ngModel)]="filters.from" class="input-ctrl">
+            <input type="date" [(ngModel)]="filters.to" class="input-ctrl">
+          </div>
+          <label>Manual Rate (Rs)</label>
+          <input type="number" [(ngModel)]="rateToApply" class="input-ctrl" placeholder="e.g. 1200">
+          <button class="btn-action btn-green" (click)="applyRate()">
+            <i class="fa-solid fa-sync-alt"></i> UPDATE RATES
+          </button>
+        </div>
+
+        <!-- Post Payment Panel -->
+        <div class="rate-panel" *ngIf="!isViewOnly">
+          <h4><i class="fa-solid fa-hand-holding-usd" style="color:var(--quota-purple)"></i> Receive Amount</h4>
+          <label>Amount Received (Rs)</label>
+          <input type="number" [(ngModel)]="receiveAmount" class="input-ctrl" placeholder="Enter amount">
+          <label>Payment Date</label>
+          <input type="date" [(ngModel)]="paymentDate" class="input-ctrl">
+          <button class="btn-action btn-purple" (click)="postPayment()">
+            <i class="fa-solid fa-save"></i> POST PAYMENT
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- EDIT CUSTOMER MODAL -->
+  <ion-modal [isOpen]="isEditModalOpen" (didDismiss)="closeEditModal()">
+    <ng-template>
+      <div class="p-6 bg-white rounded-2xl flex flex-col h-full overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-black text-slate-800 m-0 flex items-center gap-2">
+            <i class="fa-solid fa-user-edit text-blue-600"></i> Edit Customer Details
+          </h2>
+          <button (click)="closeEditModal()" class="text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-times text-xl"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 flex-1" *ngIf="editingCustomer">
+          <div class="form-group">
+            <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Customer / Shop
+              Name</label>
+            <input type="text" [(ngModel)]="editingCustomer.name" placeholder="E.g. Ali Brothers"
+              class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 font-bold">
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Phone Number</label>
+              <input type="text" [(ngModel)]="editingCustomer.phone" placeholder="03XXXXXXXXX"
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+            </div>
+            <div class="form-group">
+              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Zone / City</label>
+              <input type="text" [(ngModel)]="editingCustomer.zone" placeholder="E.g. Multan"
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Specific Area
+              Address</label>
+            <input type="text" [(ngModel)]="editingCustomer.area" placeholder="E.g. Ghala Mandi"
+              class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+          </div>
+
+          <div class="form-group">
+            <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Opening Balance
+              (Rs)</label>
+            <input type="number" [(ngModel)]="editingCustomer.opening_balance"
+              class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 font-black text-red-600">
+            <p class="text-[10px] text-slate-400 italic mt-1 font-medium">* Changing this will NOT affect already
+              existing ledger entries.</p>
+          </div>
+        </div>
+
+        <div class="flex gap-4 mt-8 pt-6 border-t border-slate-100">
+          <button (click)="closeEditModal()"
+            class="flex-1 py-3.5 bg-slate-100 text-slate-600 font-bold rounded-xl active:scale-95 transition-transform">
+            CANCEL
+          </button>
+          <button (click)="saveCustomer()"
+            class="flex-1 py-3.5 bg-blue-600 text-white font-black rounded-xl shadow-lg shadow-blue-600/30 active:scale-95 transition-transform">
+            SAVE CHANGES
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <!-- EDIT LEDGER ENTRY MODAL -->
+  <ion-modal [isOpen]="isLedgerEditModalOpen" (didDismiss)="closeLedgerEditModal()">
+    <ng-template>
+      <div class="p-6 bg-white rounded-2xl flex flex-col h-full overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-black text-slate-800 m-0 flex items-center gap-2">
+            <i class="fa-solid fa-file-invoice-dollar text-purple-600"></i> Edit Ledger Entry
+          </h2>
+          <button (click)="closeLedgerEditModal()" class="text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-times text-xl"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 flex-1" *ngIf="editingLedgerRecord">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Date</label>
+              <input type="date" [(ngModel)]="editingLedgerRecord.date"
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+            </div>
+            <div class="form-group">
+              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Description</label>
+              <input type="text" [(ngModel)]="editingLedgerRecord.description" placeholder="Payment description..."
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="form-group">
+              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Debit (Increase
+                Balance)</label>
+              <input type="number" [(ngModel)]="editingLedgerRecord.debit"
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 font-bold text-success">
+            </div>
+            <div class="form-group">
+              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Credit (Decrease
+                Balance)</label>
+              <input type="number" [(ngModel)]="editingLedgerRecord.credit"
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500 font-bold text-danger">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" *ngIf="editingLedgerRecord.qty > 0">
+            <div class="form-group">
+              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Quantity</label>
+              <input type="number" [(ngModel)]="editingLedgerRecord.qty"
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+            </div>
+            <div class="form-group">
+              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-1">Rate</label>
+              <input type="number" [(ngModel)]="editingLedgerRecord.rate"
+                class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-4 mt-8 pt-6 border-t border-slate-100">
+          <button (click)="closeLedgerEditModal()"
+            class="flex-1 py-3.5 bg-slate-100 text-slate-600 font-bold rounded-xl active:scale-95 transition-transform">
+            CANCEL
+          </button>
+          <button (click)="saveLedgerEdit()"
+            class="flex-1 py-3.5 bg-purple-600 text-white font-black rounded-xl shadow-lg shadow-purple-600/30 active:scale-95 transition-transform">
+            SAVE CHANGES
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

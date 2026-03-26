@@ -1,0 +1,278 @@
+/* ── Journal Voucher List Page ── */
+
+.jvl-bg {
+  --background: #f0f2f5;
+}
+
+.jvl-container {
+  max-width: 980px;
+  margin: 110px auto 0;
+  padding: 30px 20px;
+}
+
+/* ── Cards ── */
+.jvl-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+
+/* ── Header Card ── */
+.jvl-header-card {
+  padding: 20px 24px;
+}
+
+.jvl-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.jvl-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #1e2a38;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jvl-title-icon {
+  font-size: 20px;
+  color: #1e2a38;
+}
+
+.jvl-header-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.jvl-excel-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #10b981;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  ion-icon {
+    font-size: 14px;
+  }
+
+  &:hover {
+    background: #059669;
+  }
+}
+
+.jvl-new-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #1e2a38;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover {
+    background: #2c3e50;
+  }
+}
+
+/* ── Filters Card ── */
+.jvl-filters-card {
+  padding: 16px 24px;
+}
+
+.jvl-filters {
+  display: flex;
+  gap: 20px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.jvl-filter-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+}
+
+.jvl-search-group {
+  flex: 1;
+  min-width: 200px;
+}
+
+.jvl-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.jvl-date-input,
+.jvl-search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #1e2a38;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+
+  &:focus {
+    border-color: #3b82f6;
+  }
+
+  &::placeholder {
+    color: #9ca3af;
+  }
+}
+
+/* ── Table Card ── */
+.jvl-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.jvl-table-wrapper {
+  overflow-x: auto;
+}
+
+.jvl-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.jvl-th {
+  text-align: left;
+  padding: 14px 20px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b7280;
+  border-bottom: 1px solid #e5e7eb;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.jvl-th-right {
+  text-align: right;
+}
+
+.jvl-th-center {
+  text-align: center;
+}
+
+.jvl-row {
+  transition: background 0.15s;
+
+  &:hover {
+    background: #f9fafb;
+  }
+}
+
+.jvl-td {
+  padding: 14px 20px;
+  font-size: 14px;
+  color: #374151;
+  border-bottom: 1px solid #f3f4f6;
+  vertical-align: top;
+}
+
+.jvl-td-jvnum {
+  font-weight: 800;
+  color: #1e2a38;
+  white-space: nowrap;
+}
+
+.jvl-td-date {
+  color: #6b7280;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.jvl-td-accounts {
+  min-width: 220px;
+}
+
+.jvl-account-line {
+  margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.jvl-cr {
+  color: #10b981;
+}
+
+.jvl-dr {
+  color: #f97316;
+}
+
+.jvl-td-narration {
+  color: #9ca3af;
+  font-style: italic;
+  font-size: 13px;
+}
+
+.jvl-td-right {
+  text-align: right;
+}
+
+.jvl-td-center {
+  text-align: center;
+}
+
+.jvl-td-amount {
+  font-weight: 700;
+  color: #1e2a38;
+  white-space: nowrap;
+}
+
+.jvl-empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: #d1d5db;
+  font-style: italic;
+}
+
+/* ── Action Button ── */
+.jvl-action-btn {
+  background: none;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  font-size: 20px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: #f3f4f6;
+    color: #1e2a38;
+  }
+}

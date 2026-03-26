@@ -1,0 +1,46 @@
+:host {
+  --ion-background-color: transparent !important;
+}
+
+.report-table {
+  border-spacing: 0;
+  
+  th {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  td {
+    border-color: #f1f5f9;
+  }
+}
+
+.no-print {
+  @media print {
+    display: none !important;
+  }
+}
+
+@media print {
+  ion-content {
+    --background: white !important;
+  }
+  
+  .report-wrapper {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1.25rem;
+}
+
+.form-group-label {
+    @apply text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest;
+}

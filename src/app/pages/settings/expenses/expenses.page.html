@@ -1,0 +1,119 @@
+<ion-content class="bg-slate-50">
+  <div class="max-w-[1000px] mx-auto py-12 px-5 sm:px-10">
+
+    <div class="mb-4 text-left">
+      <button routerLink="/settings" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <!-- Header -->
+    <div class="mb-10">
+      <h1 class="text-3xl font-black text-slate-800 m-0 tracking-tight flex items-center gap-3">
+        <ion-icon name="wallet-outline" class="text-emerald-600"></ion-icon>
+        Chart of Expenses
+      </h1>
+      <p class="text-slate-500 font-medium mt-1 uppercase text-xs tracking-widest">Manage Account Heads & Categories</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+      
+      <!-- Left: Add Form (4 cols) -->
+      <div class="md:col-span-4">
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 border-t-4 border-emerald-500 sticky top-10">
+          <h4 class="text-sm font-black text-slate-800 uppercase tracking-wider mb-6 flex items-center gap-2">
+            <ion-icon name="add-circle-outline" class="text-emerald-500 text-lg"></ion-icon>
+            Add Account Head
+          </h4>
+          
+          <div class="space-y-5">
+            <div class="flex flex-col gap-2">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Account Title</label>
+              <input type="text" [(ngModel)]="newItem.account_name" placeholder="e.g. Electricity Bill"
+                     class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500 focus:bg-white transition-all">
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Under Category (Parent)</label>
+              <select [(ngModel)]="newItem.parent_id" 
+                      class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-emerald-500 focus:bg-white transition-all appearance-none cursor-pointer">
+                <option [ngValue]="0">--- SET AS MAIN HEAD ---</option>
+                <option *ngFor="let p of mainHeads" [ngValue]="p.id">{{ p.account_name }}</option>
+              </select>
+            </div>
+
+            <button (click)="saveItem()" 
+                    class="w-full py-4 bg-emerald-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-emerald-700 transition shadow-lg shadow-emerald-600/20 active:scale-95">
+              Save Account
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: List (8 cols) -->
+      <div class="md:col-span-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-slate-50/50">
+                <th class="p-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest">Account Title</th>
+                <th class="p-4 text-left text-[10px] font-black text-slate-400 uppercase tracking-widest w-[120px]">Type</th>
+                <th class="p-4 text-center text-[10px] font-black text-slate-400 uppercase tracking-widest w-[80px]">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let main of mainHeads">
+                <!-- Main Head Row -->
+                <tr class="border-b border-slate-50 hover:bg-slate-50/30 transition-colors">
+                  <td class="p-4">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 shadow-sm border border-emerald-100">
+                        <ion-icon name="folder" class="text-sm"></ion-icon>
+                      </div>
+                      <span class="font-black text-slate-800 text-sm tracking-tight">{{ main.account_name }}</span>
+                    </div>
+                  </td>
+                  <td class="p-4">
+                    <span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 text-[10px] font-black rounded-md uppercase tracking-tighter">Main Head</span>
+                  </td>
+                  <td class="p-4 text-center">
+                    <button class="w-8 h-8 text-rose-500 hover:bg-rose-50 rounded-lg transition" (click)="deleteItem(main.id!)">
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </button>
+                  </td>
+                </tr>
+                <!-- Sub Accounts -->
+                <tr *ngFor="let sub of getSubAccounts(main.id!)" class="border-b border-slate-50 bg-slate-50/20 hover:bg-slate-50/50 transition-colors">
+                  <td class="p-3 pl-14">
+                    <div class="flex items-center gap-2 text-slate-500">
+                      <ion-icon name="return-down-forward-outline" class="text-xs"></ion-icon>
+                      <span class="font-bold text-xs">{{ sub.account_name }}</span>
+                    </div>
+                  </td>
+                  <td class="p-3">
+                    <span class="px-2 py-0.5 border border-slate-200 text-slate-400 text-[9px] font-bold rounded-md uppercase">Sub account</span>
+                  </td>
+                  <td class="p-3 text-center">
+                    <button class="text-slate-300 hover:text-rose-500 transition" (click)="deleteItem(sub.id!)">
+                      <ion-icon name="close-outline" class="text-lg"></ion-icon>
+                    </button>
+                  </td>
+                </tr>
+              </ng-container>
+
+              <tr *ngIf="mainHeads.length === 0">
+                <td colspan="3" class="p-16 text-center">
+                  <div class="flex flex-col items-center gap-3 text-slate-300">
+                    <ion-icon name="journal-outline" class="text-6xl opacity-20"></ion-icon>
+                    <p class="text-sm font-bold uppercase tracking-widest">No accounts found</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</ion-content>

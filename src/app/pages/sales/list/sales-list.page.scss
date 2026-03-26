@@ -1,0 +1,10 @@
+@import "../../../../global.scss";
+
+/* Custom styles for sales list if necessary */
+table th {
+  letter-spacing: 1px;
+}
+
+tbody tr {
+  transition: all 0.2s ease;
+}

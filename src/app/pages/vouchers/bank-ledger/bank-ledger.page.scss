@@ -1,0 +1,254 @@
+/* BANK LEDGER STYLES */
+:host {
+    display: block;
+    --primary: #1e293b;
+    --bank-blue: #0284c7;
+    --success: #10b981;
+    --danger: #ef4444;
+    --light-bg: #f8fafc;
+}
+
+.main-wrapper {
+    padding: 24px;
+    background: var(--light-bg);
+    min-height: 100vh;
+}
+
+/* Bank Header Card */
+.bank-info-card { 
+    background: linear-gradient(135deg, #075985 0%, #0369a1 100%); 
+    color: white; 
+    padding: 30px; 
+    border-radius: 16px; 
+    margin-bottom: 24px;
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    gap: 15px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.bank-info-left h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.bank-info-left p {
+    margin: 5px 0 0 0;
+    opacity: 0.8;
+    font-size: 14px;
+}
+
+.bank-info-right {
+    text-align: right;
+}
+
+.bank-info-right small {
+    display: block;
+    opacity: 0.8;
+    font-weight: 700;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+}
+
+.bank-info-right h2 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+/* Filter Style */
+.filters-container { 
+    background: white; 
+    padding: 20px; 
+    border-radius: 12px; 
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+    margin-bottom: 24px;
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+    gap: 15px; 
+    align-items: end;
+}
+
+.input-group { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 6px; 
+}
+
+.input-group label { 
+    font-size: 11px; 
+    font-weight: 700; 
+    color: #64748b; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px;
+}
+
+.input-group select, .input-group input { 
+    padding: 12px; 
+    border: 1px solid #e2e8f0; 
+    border-radius: 8px; 
+    font-size: 14px; 
+    color: #334155;
+    background: #f8fafc;
+    transition: 0.2s;
+}
+
+.input-group select:focus, .input-group input:focus {
+    outline: none;
+    border-color: var(--bank-blue);
+    background: #fff;
+}
+
+.btn-show { 
+    background: var(--bank-blue); 
+    color: white; 
+    border: none; 
+    padding: 14px; 
+    border-radius: 8px; 
+    font-weight: 700; 
+    cursor: pointer; 
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: 0.3s;
+}
+
+.btn-show:hover {
+    background: #0369a1;
+    transform: translateY(-1px);
+}
+
+/* Ledger Table */
+.ledger-card { 
+    background: white; 
+    border-radius: 16px; 
+    border: 1px solid #e2e8f0; 
+    overflow: hidden; 
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+}
+
+.card-header {
+    padding: 18px 24px; 
+    border-bottom: 1px solid #f1f5f9; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center;
+}
+
+.card-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+.btn-print {
+    background: white; 
+    border: 1px solid #cbd5e1; 
+    padding: 8px 16px; 
+    border-radius: 8px; 
+    cursor: pointer; 
+    font-size: 13px;
+    color: #475569;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.btn-print:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+table { 
+    width: 100%; 
+    border-collapse: collapse; 
+}
+
+th { 
+    background: #f8fafc; 
+    padding: 16px 24px; 
+    text-align: left; 
+    font-size: 11px; 
+    color: #64748b; 
+    border-bottom: 2px solid #f1f5f9; 
+    text-transform: uppercase; 
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+td { 
+    padding: 16px 24px; 
+    border-bottom: 1px solid #f1f5f9; 
+    font-size: 14px; 
+    color: #334155; 
+}
+
+.opening-row {
+    background: #f8fafc;
+    font-weight: 700;
+}
+
+.amt-deposit { 
+    color: var(--success); 
+    font-weight: 700; 
+}
+
+.amt-withdraw { 
+    color: var(--danger); 
+    font-weight: 700; 
+}
+
+.running-bal {
+    text-align: right;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+/* MOBILE OPTIMIZATION */
+@media (max-width: 991px) {
+    .main-wrapper { 
+        padding: 15px; 
+    }
+    .bank-info-card { 
+        flex-direction: column; 
+        text-align: center; 
+        padding: 20px;
+    }
+    .bank-info-right { 
+        text-align: center; 
+    }
+    
+    /* Table Transformation */
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute; top: -9999px; left: -9999px; }
+    tr { border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 15px; background: white; }
+    td { border: none; position: relative; padding-left: 50% !important; text-align: right; border-bottom: 1px solid #f1f5f9; min-height: 45px; display: flex; align-items: center; justify-content: flex-end; }
+    td:before { 
+        position: absolute; left: 15px; width: 45%; text-align: left;
+        font-weight: 700; color: #94a3b8; font-size: 11px; content: attr(data-label);
+        text-transform: uppercase;
+    }
+    td:last-child { border-bottom: none; background: #f8fafc; font-size: 15px; }
+
+    .opening-row .desktop-only { display: none; }
+    .opening-row td { text-align: right !important; }
+}
+
+@media print { 
+    .no-print { display: none !important; } 
+    .main-wrapper { padding: 0; background: white; }
+    .bank-info-card { border-radius: 0; box-shadow: none; border: 1px solid #eee; }
+    .ledger-card { border: none; box-shadow: none; }
+}

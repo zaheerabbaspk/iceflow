@@ -1,0 +1,241 @@
+:host {
+    --primary-quota: #2c3e50;
+    --accent-quota: #8e44ad;
+    --success-quota: #27ae60;
+    --warning-quota: #f39c12;
+    --info-quota: #3498db;
+    --danger-quota: #e74c3c;
+}
+
+ion-content {
+    --background: #f1f4f9;
+}
+
+.main-wrapper {
+    padding: 20px;
+}
+
+.container-quota {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    margin-bottom: 25px;
+
+    h2 {
+        margin: 0;
+        color: var(--primary-quota);
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    p {
+        margin: 8px 0 0;
+        font-size: 13px;
+        color: #64748b;
+    }
+}
+
+.entry-box {
+    background: var(--primary-quota);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.grid-inputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    align-items: flex-end;
+}
+
+.form-group-quota {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.label-quota {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+.input-ctrl-quota {
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    outline: none;
+    font-size: 15px;
+    background: white;
+    color: #1e293b;
+    width: 100%;
+    height: 48px;
+    transition: 0.3s;
+    box-sizing: border-box;
+
+    &:focus {
+        border-color: var(--info-quota);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+}
+
+.btn-add-quota {
+    background: var(--success-quota);
+    color: white;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 800;
+    width: 100%;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: 0.3s;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+
+    &:hover {
+        background: #219150;
+        transform: translateY(-2px);
+    }
+
+    &.edit-mode {
+        background: var(--warning-quota);
+
+        &:hover {
+            background: #d68910;
+        }
+    }
+}
+
+.list-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.pc-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+        background: #f8fafc;
+        padding: 15px;
+        text-align: left;
+        color: #64748b;
+        border-bottom: 2px solid #f1f5f9;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 700;
+    }
+
+    td {
+        padding: 15px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 14px;
+        color: #1e293b;
+
+        b {
+            color: var(--primary-quota);
+            font-weight: 700;
+        }
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+}
+
+.badge-status {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    &.active {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    &.deactive {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+}
+
+.action-btns {
+    display: flex;
+    gap: 12px;
+
+    button {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 18px;
+        padding: 5px;
+        transition: 0.2s;
+
+        &:hover {
+            transform: scale(1.1);
+        }
+    }
+}
+
+@media (max-width: 991px) {
+    .grid-inputs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .grid-inputs {
+        grid-template-columns: 1fr;
+    }
+
+    .pc-table thead {
+        display: none;
+    }
+
+    .pc-table tr {
+        display: block;
+        border-bottom: 8px solid #f1f4f9;
+        padding: 10px;
+    }
+
+    .pc-table td {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 5px;
+        border: none;
+        text-align: right;
+
+        &::before {
+            content: attr(data-label);
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            font-size: 11px;
+        }
+    }
+}

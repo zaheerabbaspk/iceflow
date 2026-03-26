@@ -1,0 +1,28 @@
+@import "../../../../global.scss";
+
+.bulk-wrapper {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 30px 20px;
+  min-height: 100vh;
+}
+
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Specific layout adjustments for the dito copy */
+.input-header-bar {
+  border-bottom: 4px solid #1a202c;
+}
+
+label {
+  user-select: none;
+}

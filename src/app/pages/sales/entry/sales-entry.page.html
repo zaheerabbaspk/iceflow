@@ -1,0 +1,331 @@
+<ion-content class="bg-[#f1f4f9]">
+  <div class="max-w-[1400px] mx-auto p-4 sm:p-6">
+
+    <div class="mb-4 text-left no-print">
+      <button routerLink="/dashboard"
+        class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6 no-print">
+      <h2 class="text-2xl font-extrabold text-[#2c3e50] flex items-center gap-3 m-0">
+        <ion-icon name="file-tray-full-outline" class="text-3xl"></ion-icon>
+        {{ isEdit ? 'Update Sales Entry' : 'New Sales Entry' }}
+      </h2>
+      <div class="flex gap-2">
+        <button routerLink="/sales/list"
+           class="h-10 px-4 bg-[#1e293b] text-white rounded-xl font-bold flex items-center gap-2 text-sm shadow-md hover:bg-[#0f172a] transition">
+           <ion-icon name="list-outline" class="text-xl"></ion-icon> Sales List
+         </button>
+        <button (click)="printReceipt()" *ngIf="sale.items.length > 0"
+          class="h-10 px-5 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 transition shadow-md shadow-blue-200">
+          <ion-icon name="print-outline"></ion-icon> Print
+        </button>
+      </div>
+    </div>
+
+    <!-- Info Card -->
+    <div class="info-card no-print">
+      <div class="form-group">
+        <label class="form-group-label">Date</label>
+        <input #dateInput type="date" [(ngModel)]="sale.sale_date" (ngModelChange)="onDateChange()"
+          (keydown.enter)="handleEnter('date', $event)" class="input-ctrl">
+      </div>
+      <div class="form-group">
+        <label class="form-group-label">Sale Inv #</label>
+        <input type="text" [(ngModel)]="sale.invoice_no" readonly class="input-ctrl readonly">
+      </div>
+      <div class="form-group">
+        <label class="form-group-label">Manual Ref #</label>
+        <input #refInput type="text" [(ngModel)]="sale.manual_ref" placeholder="Ref #"
+          (keydown.enter)="handleEnter('ref', $event)" class="input-ctrl">
+      </div>
+      <div class="form-group customer-group relative">
+        <label class="form-group-label">
+          <span>Customer Account</span>
+          <div class="flex gap-2 items-center">
+            <span class="text-[10px] text-orange-500 font-black uppercase tracking-wider"
+              *ngIf="filteredCustomers.length > 0">
+              Records Found: {{ filteredCustomers.length }}
+            </span>
+            <span class="text-xs text-blue-500 font-bold" *ngIf="sale.customer_name">Bal: {{ sale.old_ledger |
+              number:'1.2-2' }}</span>
+            <span *ngIf="activeQuota" class="quota-badge">Quota Active</span>
+          </div>
+        </label>
+
+        <div class="selector-box" id="customerSelector" #customerInput tabindex="0" (click)="toggleCustomerDropdown()"
+          (keydown.space)="handleSelectorKey($event, 'customer')"
+          (keydown.enter)="handleSelectorKey($event, 'customer')">
+          <span class="selected-val" [class.placeholder]="!sale.customer_name">
+            {{ sale.customer_name || 'Select Customer' }}
+          </span>
+          <ion-icon name="chevron-down-outline" class="ms-auto"></ion-icon>
+        </div>
+
+        <div class="dropdown-menu border-glow" *ngIf="showCustomerDropdown">
+          <div class="search-wrap">
+            <input type="text" [(ngModel)]="customerSearchTerm" (input)="filterCustomers()"
+              (keydown)="handleSearchKeyDown($event, 'customer')" placeholder="Search Customer..."
+              class="dropdown-search-input" autofocus>
+          </div>
+          <div class="dropdown-items-list">
+            <div *ngFor="let c of filteredCustomers; let i = index" class="dropdown-item"
+              [class.active]="i === highlightedIndex" (click)="selectCustomer(c)">
+              <div class="font-bold text-[#2c3e50]">{{ c.name }}</div>
+              <div class="text-[10px] text-slate-400 font-bold">Ledger: {{ c.balance | number }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-6 items-start no-print">
+
+      <!-- Left Column -->
+      <div class="flex flex-col gap-6">
+
+        <!-- Entry Card -->
+        <div class="entry-card p-0">
+          <div class="entry-grid p-5">
+            <div class="form-group relative">
+              <label class="form-group-label">Item</label>
+              <div class="selector-box" id="itemSelector" tabindex="0" (click)="toggleProductDropdown()"
+                (keydown.space)="handleSelectorKey($event, 'product')"
+                (keydown.enter)="handleSelectorKey($event, 'product')">
+                <span class="selected-val" [class.placeholder]="!currentItem.name">
+                  {{ currentItem.name || 'Select Item' }}
+                </span>
+                <ion-icon name="chevron-down-outline" class="ms-auto"></ion-icon>
+              </div>
+              <div class="dropdown-menu border-glow" *ngIf="showProductDropdown">
+                <div class="search-wrap">
+                  <input type="text" [(ngModel)]="productSearchTerm" (input)="filterProducts()"
+                    (keydown)="handleSearchKeyDown($event, 'product')" placeholder="Search Item..."
+                    class="product-search-input" autofocus>
+                </div>
+                <div class="dropdown-items-list">
+                  <div *ngFor="let p of filteredProducts; let i = index" class="dropdown-item"
+                    [class.active]="i === highlightedIndex" (click)="selectProduct(p)">
+                    <div class="font-bold">{{ p.item_name }}</div>
+                    <div class="text-xs text-primary font-bold">Rs. {{ p.item_price | number }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-group-label">Desc</label>
+              <input #descInput type="text" [(ngModel)]="currentItem.desc" placeholder="Note"
+                (keydown.enter)="handleEnter('desc', $event)" class="input-ctrl">
+            </div>
+            <div class="form-group">
+              <label class="form-group-label">QTY</label>
+              <input #qtyInput type="number" [(ngModel)]="currentItem.qty" (input)="calculateItemTotal()"
+                (keydown.enter)="handleEnter('qty', $event)" placeholder="" class="input-ctrl text-center font-bold">
+            </div>
+            <div class="form-group">
+              <label class="form-group-label flex justify-between">
+                <span>Price</span>
+                <span *ngIf="activeQuota" class="text-[10px] text-blue-600 font-black">QUOTA: {{ activeQuota.dealRate
+                  }}</span>
+              </label>
+              <input #rateInput type="number" [(ngModel)]="currentItem.rate" (input)="calculateItemTotal()"
+                (keydown.enter)="handleEnter('rate', $event)" placeholder="" class="input-ctrl text-right">
+            </div>
+            <div class="form-group">
+              <label class="form-group-label flex items-center">
+                <span>Disc <input type="checkbox" [(ngModel)]="currentItem.is_perc"
+                    (change)="calculateItemTotal()"></span>
+                <span *ngIf="quotaInfo.isApplied"
+                  class="ml-auto bg-green-100 text-green-700 text-[9px] px-1.5 py-0.5 rounded-full border border-green-200 uppercase tracking-wider">
+                  Quota Applied
+                </span>
+              </label>
+              <input #discInput type="number" [(ngModel)]="currentItem.disc" (input)="calculateItemTotal()"
+                (keydown.enter)="handleEnter('disc', $event)" placeholder="" class="input-ctrl text-center">
+            </div>
+            <div class="form-group">
+              <label class="form-group-label">Total</label>
+              <input type="text" [value]="currentItem.total | number:'1.2-2'" readonly
+                class="input-ctrl readonly text-right">
+
+              <!-- Detailed Quota Breakdown -->
+              <div *ngIf="quotaInfo.isApplied"
+                class="mt-1 text-[10px] leading-tight text-blue-600 font-bold bg-blue-50 p-1.5 rounded-lg border border-blue-100 italic">
+                <div *ngIf="quotaInfo.quotaQty > 0">✓ {{ quotaInfo.quotaQty }} blocks &#64; {{ quotaInfo.dealRate }}
+                </div>
+                <div *ngIf="quotaInfo.excessQty > 0">⚠ {{ quotaInfo.excessQty }} extra &#64; {{ quotaInfo.marketRate }}
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Sales Table -->
+          <div class="p-4 overflow-x-auto min-h-[300px]">
+            <table class="sales-table">
+              <thead>
+                <tr>
+                  <th width="35%">Item Name</th>
+                  <th>Description</th>
+                  <th class="text-center">QTY</th>
+                  <th class="text-right">Price</th>
+                  <th class="text-center">Disc</th>
+                  <th class="text-right">Total</th>
+                  <th class="text-center" width="80">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of sale.items; let i = index">
+                  <td class="font-bold text-[#2c3e50]">{{ item.name }}</td>
+                  <td class="text-slate-500">{{ item.desc || '-' }}</td>
+                  <td class="text-center font-bold">{{ item.qty }}</td>
+                  <td class="text-right">{{ item.rate | number:'1.2-2' }}</td>
+                  <td class="text-center">{{ item.disc }}{{ item.is_perc ? '%' : '' }}</td>
+                  <td class="text-right font-bold text-[#2c3e50]">{{ item.total | number:'1.2-2' }}</td>
+                  <td class="text-center">
+                    <button class="text-red-500 hover:text-red-700 p-2" (click)="removeItem(i)">
+                      <ion-icon name="trash-outline" class="text-lg"></ion-icon>
+                    </button>
+                  </td>
+                </tr>
+                <tr *ngIf="sale.items.length === 0">
+                  <td colspan="7" class="text-center py-16 text-slate-400 italic">No items added to this sale yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Remarks -->
+        <div class="remarks-box">
+          <label class="form-group-label text-primary"><ion-icon name="chatbox-ellipses-outline"
+              class="me-1"></ion-icon> Delivery / Sale Notes</label>
+          <textarea [(ngModel)]="sale.remarks" placeholder="Enter terms, warranty, or delivery details..."
+            class="w-full h-[80px] mt-2 bg-transparent outline-none p-2"></textarea>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="sticky top-6">
+        <div class="payment-card">
+          <div class="pay-row">
+            <span class="label">Gross Total:</span>
+            <span class="val">Rs {{ getItemsTotal() | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="pay-row">
+            <span class="label flex items-center gap-2">
+              Extra Disc
+              <input type="checkbox" [(ngModel)]="sale.is_perc_total" (change)="calculateGrossTotal()"
+                class="rounded border-slate-600 bg-slate-800">
+              <span class="text-[10px] uppercase font-bold text-slate-400">%</span>
+            </span>
+            <input #totalDiscInput type="number" [(ngModel)]="sale.total_discount" (input)="calculateGrossTotal()"
+              (keydown.enter)="handleEnter('totalDisc', $event)" class="pay-input">
+          </div>
+
+          <div class="pay-row">
+            <span class="label">Cash Received:</span>
+            <input #cashInput type="number" [(ngModel)]="sale.cash_paid" (keydown.enter)="handleEnter('cash', $event)"
+              class="pay-input">
+          </div>
+
+          <div class="pay-row">
+            <span class="label">Old Ledger Balance:</span>
+            <span class="val">Rs {{ sale.old_ledger | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="total-row">
+            <span>Net Due:</span>
+            <span>Rs {{ getNetDue() | number:'1.2-2' }}</span>
+          </div>
+
+          <button (click)="postSale()" class="btn-finalize">
+            <ion-icon name="checkmark-done-circle-outline" class="me-2 text-xl"></ion-icon>
+            Finalize Sale
+          </button>
+        </div>
+
+        <div class="mt-4 p-4 bg-blue-50 border-l-4 border-blue-500 rounded-xl" *ngIf="activeQuota">
+          <p class="text-[11px] font-bold text-blue-700 uppercase m-0">💡 Intelligent Quota Applied</p>
+          <p class="text-[13px] text-blue-600 mt-1 mb-0">
+            Customer has a daily quota of <b>{{ activeQuota.dailyLimit }} blocks</b>.
+            Remaining: <b>{{ (activeQuota.dailyLimit - quotaInfo.usedToday) > 0 ? (activeQuota.dailyLimit -
+              quotaInfo.usedToday) : 0 }}</b> blocks
+            at <b>Rs. {{ activeQuota.dealRate }}</b>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thermal Receipt Template (Print Only) -->
+    <div class="thermal-receipt print-only" id="thermal-receipt">
+      <div class="receipt-header">
+        <h1 class="company-name text-2xl font-black">{{ company.name || 'Iceflow ERP' }}</h1>
+        <p class="company-info text-[10px]">{{ company.address }}</p>
+        <p class="company-info text-[10px]">Ph: {{ company.phone }}</p>
+        <div class="receipt-title mt-2 border-y border-dashed border-black py-1 font-black text-sm">SALES INVOICE</div>
+      </div>
+
+      <div class="receipt-info text-[11px] mt-2">
+        <div class="info-row flex justify-between">
+          <span>Inv #:</span>
+          <span class="font-bold">{{ sale.invoice_no }}</span>
+        </div>
+        <div class="info-row flex justify-between">
+          <span>Date:</span>
+          <span class="font-bold">{{ sale.sale_date | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="info-row flex justify-between">
+          <span>Customer:</span>
+          <span class="font-bold">{{ sale.customer_name }}</span>
+        </div>
+      </div>
+
+      <table class="receipt-details w-full mt-3 text-[10px] border-collapse">
+        <thead>
+          <tr class="border-b border-black text-left">
+            <th class="py-1">ITEM/DESC</th>
+            <th class="py-1 text-center">QTY</th>
+            <th class="py-1 text-right">TOTAL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of sale.items" class="border-b border-dotted border-slate-300">
+            <td class="py-1 uppercase">
+              <div class="font-bold">{{ item.name }}</div>
+              <div class="text-[8px] italic" *ngIf="item.desc">({{ item.desc }})</div>
+            </td>
+            <td class="py-1 text-center font-bold">{{ item.qty }}</td>
+            <td class="py-1 text-right font-bold">{{ item.total | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="receipt-summary mt-3 pt-2 border-t border-black text-[12px]">
+        <div class="flex justify-between font-bold">
+          <span>NET TOTAL:</span>
+          <span>Rs {{ sale.gross_total | number }}</span>
+        </div>
+        <div class="flex justify-between text-[10px] mt-1" *ngIf="sale.cash_paid > 0">
+          <span>CASH PAID:</span>
+          <span>Rs {{ sale.cash_paid | number }}</span>
+        </div>
+        <div class="flex justify-between text-[11px] mt-1 font-black border-t border-dotted border-black pt-1">
+          <span>BALANCE DUE:</span>
+          <span>Rs {{ getNetDue() | number }}</span>
+        </div>
+      </div>
+
+      <div class="receipt-footer mt-8 text-center text-[10px]">
+        <div class="signature-line border-t border-black pt-1 w-2/3 mx-auto">Authorized Signature</div>
+        <p class="thank-you mt-2 font-bold italic text-xs">Thank you for your business!</p>
+        <p class="software-credit text-[8px] opacity-50 mt-1">Powered by Iceflow ERP</p>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

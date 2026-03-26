@@ -1,0 +1,42 @@
+<ion-content class="bg-slate-50">
+  <div class="max-w-[1200px] mx-auto py-12 px-5 sm:px-10">
+
+    <div class="mb-4 text-left">
+      <button routerLink="/dashboard"
+        class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <div class="mb-10 text-center sm:text-left flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <i class="fa-solid fa-sliders text-4xl text-slate-400"></i>
+        <div>
+          <h1 class="text-4xl font-black text-slate-800 m-0 tracking-tight">Control Panel & Settings</h1>
+          <p class="text-slate-500 font-medium mt-1">Configure system parameters and master data</p>
+        </div>
+      </div>
+      <button (click)="doBackup()"
+        class="bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-lg font-bold transition flex items-center gap-2">
+        <ion-icon name="cloud-download-outline"></ion-icon> Backup DB
+      </button>
+    </div>
+
+    <!-- Hub Grid exactly mimicking PHP settings.php -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+
+      <a *ngFor="let item of settingsItems" [routerLink]="item.link"
+        class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md hover:border-slate-200 transition-all flex flex-col items-center justify-center text-center gap-4 group cursor-pointer active:scale-95">
+        <div class="w-16 h-16 rounded-full flex items-center justify-center transition-transform group-hover:scale-110"
+          [ngClass]="item.bg">
+          <i *ngIf="item.isFa" [class]="item.icon + ' text-3xl ' + item.color"></i>
+          <ion-icon *ngIf="!item.isFa" [name]="item.icon" class="text-3xl" [ngClass]="item.color"></ion-icon>
+        </div>
+        <h3 class="text-sm font-black text-slate-700 m-0 leading-tight group-hover:text-blue-600 transition-colors">{{
+          item.title }}</h3>
+      </a>
+
+    </div>
+
+  </div>
+</ion-content>

@@ -1,0 +1,132 @@
+<ion-content>
+    <div class="main-wrapper">
+        <div class="container-quota">
+
+            <div class="mb-4 text-left">
+                <button routerLink="/dashboard"
+                    class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+                    <ion-icon name="arrow-back-outline"></ion-icon> Back
+                </button>
+            </div>
+
+            <!-- Header Card -->
+            <div class="header-card flex justify-between items-center">
+                <div>
+                    <h2><i class="fas fa-id-card-clip"></i> Quota Setup</h2>
+                    <p>Define customer limits, special rates & security deposits</p>
+                </div>
+            </div>
+
+            <!-- Entry Form -->
+            <div class="entry-box">
+                <div class="grid-inputs">
+
+                    <div class="form-group-quota">
+                        <label class="label-quota">Select Customer</label>
+                        <select class="input-ctrl-quota" [(ngModel)]="newQuota.customer_name">
+                            <option value="">-- Choose --</option>
+                            <option *ngFor="let c of customers" [value]="c.name">{{ c.name }}</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group-quota">
+                        <label class="label-quota">Start Date</label>
+                        <input type="date" class="input-ctrl-quota" [(ngModel)]="newQuota.startDate">
+                    </div>
+
+                    <div class="form-group-quota">
+                        <label class="label-quota">End Date</label>
+                        <input type="date" class="input-ctrl-quota" [(ngModel)]="newQuota.endDate">
+                    </div>
+
+                    <div class="form-group-quota">
+                        <label class="label-quota">Daily Limit</label>
+                        <input type="number" class="input-ctrl-quota" [(ngModel)]="newQuota.dailyLimit"
+                            placeholder="Blocks">
+                    </div>
+
+                    <div class="form-group-quota">
+                        <label class="label-quota">Rate (Rs)</label>
+                        <input type="number" class="input-ctrl-quota" [(ngModel)]="newQuota.dealRate"
+                            placeholder="0.00">
+                    </div>
+
+                    <div class="form-group-quota">
+                        <label class="label-quota">Security Deposit</label>
+                        <input type="number" class="input-ctrl-quota" [(ngModel)]="newQuota.securityAmount"
+                            placeholder="0.00">
+                    </div>
+
+                    <div class="form-group-quota">
+                        <button class="btn-add-quota" [class.edit-mode]="newQuota.id" (click)="saveQuota()">
+                            <i class="fas" [class.fa-save]="!newQuota.id" [class.fa-edit]="newQuota.id"></i>
+                            <span>{{ newQuota.id ? 'UPDATE DEAL' : 'SAVE DEAL' }}</span>
+                        </button>
+                    </div>
+
+                    <div class="form-group-quota" *ngIf="newQuota.id">
+                        <button class="btn-add-quota" style="background:#64748b" (click)="resetForm()">
+                            <i class="fas fa-times"></i> CANCEL
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- List Table -->
+            <div class="list-container">
+                <table class="pc-table">
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Duration</th>
+                            <th>Daily Qty</th>
+                            <th>Quota Rate</th>
+                            <th>Security</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let q of quotas">
+                            <td data-label="Customer Name"><b>{{ q.customer_name }}</b></td>
+                            <td data-label="Duration">
+                                F: {{ q.startDate | date:'dd-MM-yy' }}<br>
+                                T: {{ q.endDate | date:'dd-MM-yy' }}
+                            </td>
+                            <td data-label="Daily Qty">{{ q.dailyLimit }} Blocks</td>
+                            <td data-label="Quota Rate" style="color:var(--success-quota); font-weight:bold;">
+                                Rs. {{ q.dealRate | number:'1.2-2' }}
+                            </td>
+                            <td data-label="Security" style="color:var(--warning-quota); font-weight:bold;">
+                                Rs. {{ q.securityAmount | number:'1.2-2' }}
+                            </td>
+                            <td data-label="Status">
+                                <span class="badge-status" [class.active]="q.securityStatus === 'Active'"
+                                    [class.deactive]="q.securityStatus === 'Deactive'">
+                                    {{ q.securityStatus }}
+                                </span>
+                            </td>
+                            <td data-label="Action">
+                                <div class="action-btns">
+                                    <button style="color:var(--info-quota);" (click)="editQuota(q)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button style="color:var(--danger-quota);" (click)="deleteQuota(q.id!)">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="quotas.length === 0">
+                            <td colspan="7" style="text-align:center; padding:30px; color:#94a3b8;">
+                                No active quotas found.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</ion-content>

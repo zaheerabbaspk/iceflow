@@ -1,0 +1,128 @@
+<ion-content class="jv-bg">
+  <div class="jv-container">
+
+    <div class="mb-4 text-left">
+      <button routerLink="/dashboard" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <!-- Header -->
+    <div class="jv-header">
+      <h1 class="jv-title">
+        <ion-icon name="book-outline" class="jv-title-icon"></ion-icon>
+        Journal Voucher
+      </h1>
+      <button [routerLink]="['/vouchers/list', 'JV']" class="jv-list-btn">
+        <ion-icon name="list-outline"></ion-icon>
+        VOUCHER LIST
+      </button>
+    </div>
+
+    <!-- Main Card -->
+    <div class="jv-card">
+
+      <!-- Status Bar -->
+      <div class="jv-status-bar">
+        <span class="jv-status-label">STATUS</span>
+        <span class="jv-status-amount" [class.balanced]="totalDebit === totalCredit && voucher.rows.length > 0"
+          [class.unbalanced]="totalDebit !== totalCredit && voucher.rows.length > 0">
+          {{ (totalDebit - totalCredit) | number:'1.2-2' }}
+        </span>
+      </div>
+
+      <!-- Voucher Date -->
+      <div class="jv-date-section">
+        <label class="jv-field-label">VOUCHER DATE</label>
+        <input type="date" [(ngModel)]="voucher.date" class="jv-date-input">
+      </div>
+
+      <!-- Entry Row -->
+      <div class="jv-entry-row">
+        <div class="jv-entry-field jv-entry-account">
+          <label class="jv-field-label">ACCOUNT</label>
+          <select #accountSelect [(ngModel)]="currentRow.account" class="jv-select-input"
+            (keydown)="handleKeydown($event, 'description')">
+            <option value="" disabled selected>-- Select Account --</option>
+            <optgroup *ngFor="let group of groupedAccounts" [label]="group.type">
+              <option *ngFor="let acc of group.accounts" [value]="acc.account_name">
+                {{ acc.account_name }}
+              </option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="jv-entry-field jv-entry-desc">
+          <label class="jv-field-label">DESCRIPTION</label>
+          <input #descriptionInput type="text" [(ngModel)]="currentRow.description" placeholder="" class="jv-text-input"
+            (keydown)="handleKeydown($event, 'debit')">
+        </div>
+
+        <div class="jv-entry-field jv-entry-amount">
+          <label class="jv-field-label">DEBIT</label>
+          <input #debitInput type="number" [(ngModel)]="currentRow.debit" placeholder="0" class="jv-number-input"
+            (keydown)="handleKeydown($event, 'credit')">
+        </div>
+
+        <div class="jv-entry-field jv-entry-amount">
+          <label class="jv-field-label">CREDIT</label>
+          <input #creditInput type="number" [(ngModel)]="currentRow.credit" placeholder="0" class="jv-number-input"
+            (keydown)="handleKeydown($event)">
+        </div>
+
+        <div class="jv-entry-field jv-entry-action">
+          <button class="jv-add-btn" (click)="addRow()">ADD</button>
+        </div>
+      </div>
+
+      <!-- Table -->
+      <div class="jv-table-wrapper">
+        <table class="jv-table">
+          <thead>
+            <tr>
+              <th class="jv-th">Account</th>
+              <th class="jv-th">Description</th>
+              <th class="jv-th jv-th-right">Debit</th>
+              <th class="jv-th jv-th-right">Credit</th>
+              <th class="jv-th jv-th-center">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of voucher.rows; let i = index" class="jv-row">
+              <td class="jv-td">{{ row.account }}</td>
+              <td class="jv-td">{{ row.description }}</td>
+              <td class="jv-td jv-td-right">{{ row.debit | number:'1.2-2' }}</td>
+              <td class="jv-td jv-td-right">{{ row.credit | number:'1.2-2' }}</td>
+              <td class="jv-td jv-td-center">
+                <button class="jv-delete-btn" (click)="removeRow(i)">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="voucher.rows.length === 0">
+              <td colspan="5" class="jv-td jv-empty-row">No entries added yet.</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="jv-total-row">
+              <td class="jv-td"></td>
+              <td class="jv-td jv-total-label">TOTAL:</td>
+              <td class="jv-td jv-td-right jv-total-value">{{ totalDebit | number:'1.2-2' }}</td>
+              <td class="jv-td jv-td-right jv-total-value">{{ totalCredit | number:'1.2-2' }}</td>
+              <td class="jv-td"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Post Button -->
+    <div class="jv-post-wrapper">
+      <button class="jv-post-btn" (click)="saveJV()">
+        POST VOUCHER
+      </button>
+    </div>
+
+  </div>
+</ion-content>

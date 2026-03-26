@@ -1,0 +1,78 @@
+<ion-header class="ion-no-border">
+  <!-- Top Row: Logo & Profile -->
+  <ion-toolbar class="bg-[#1e2a36] text-white px-2.5" style="--background: #1e2a36; --min-height: 60px;">
+    <div slot="start" class="flex items-center gap-4 ml-2">
+      <ion-buttons>
+        <button class="text-white bg-transparent p-2 focus:outline-none" (click)="toggleSidebar()">
+          <div class="flex flex-col gap-[4px]">
+            <div class="w-6 h-[2.5px] bg-white rounded-full"></div>
+            <div class="w-6 h-[2.5px] bg-white rounded-full"></div>
+            <div class="w-6 h-[2.5px] bg-white rounded-full"></div>
+          </div>
+        </button>
+      </ion-buttons>
+      
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-snowflake text-[22px] text-[#3498db]"></i>
+        <span class="text-[20px] font-bold tracking-[1.5px] text-white">ICEFLOW</span>
+      </div>
+    </div>
+
+    <div slot="end" class="flex items-center gap-4 mr-4" *ngIf="currentUser$ | async as user">
+      <!-- User Info (Matches Screenshot) -->
+      <div class="flex items-center bg-slate-800/50 px-4 py-1.5 rounded-full border border-white/10 group cursor-pointer hover:bg-slate-800 transition-colors">
+        <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center mr-3 border border-white/20">
+          <ion-icon name="person" class="text-slate-300"></ion-icon>
+        </div>
+        <div class="flex flex-col">
+          <span class="text-xs font-black text-white leading-none mb-1">{{ user.full_name }}</span>
+          <div class="flex items-center gap-1.5">
+            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+            <span class="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Online</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="flex items-center justify-center w-10 h-10 rounded-xl bg-white/5 text-white/60 hover:text-white hover:bg-red-500 transition-all active:scale-95" 
+              (click)="onLogout()" title="Logout">
+        <ion-icon name="log-out-outline" class="text-xl"></ion-icon>
+      </button>
+    </div>
+  </ion-toolbar>
+
+  <!-- Bottom Row: Navigation (Visible on Desktop) -->
+  <ion-toolbar class="bg-[#2a3a4a] text-white px-4 hidden lg:block border-t border-white/5" style="--background: #2a3a4a; --min-height: 50px;">
+    <nav class="flex items-center gap-1 h-full py-1">
+      <ng-container *ngFor="let item of menuItems">
+        
+        <!-- Single Link Item -->
+        <a *ngIf="!item.children" 
+           [routerLink]="item.url" 
+           routerLinkActive="bg-blue-600 text-white shadow-lg shadow-blue-900/20" 
+           class="flex items-center px-5 py-2 text-white/70 no-underline text-[11px] font-black uppercase tracking-[1px] transition-all duration-200 cursor-pointer hover:bg-white/10 hover:text-white rounded-lg h-9">
+          <span>{{ item.title }}</span>
+        </a>
+
+        <!-- Dropdown Item (Hover) -->
+        <div *ngIf="item.children" class="relative group h-9">
+          <div class="flex items-center h-full px-5 py-2 text-white/70 no-underline text-[11px] font-black uppercase tracking-[1px] transition-all duration-200 cursor-pointer group-hover:bg-white/10 group-hover:text-white rounded-lg">
+            <span>{{ item.title }}</span>
+            <ion-icon name="chevron-down-outline" class="ml-2 text-xs transition-transform duration-300 group-hover:rotate-180"></ion-icon>
+          </div>
+
+          <!-- Children Dropdown -->
+          <div class="absolute top-full left-0 mt-0.5 w-52 bg-white rounded-xl shadow-2xl py-2 invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all duration-200 z-[200] border border-slate-100 translate-y-2 group-hover:translate-y-0">
+            <a *ngFor="let child of item.children" 
+               [routerLink]="child.url" 
+               routerLinkActive="bg-blue-50 text-blue-600" 
+               class="flex items-center px-5 py-2.5 text-slate-600 no-underline text-[13px] font-semibold hover:bg-slate-50 hover:text-slate-900 transition-colors">
+              <i [class]="child.icon + ' text-lg mr-3 opacity-70'"></i>
+              <span>{{ child.title }}</span>
+            </a>
+          </div>
+        </div>
+
+      </ng-container>
+    </nav>
+  </ion-toolbar>
+</ion-header>

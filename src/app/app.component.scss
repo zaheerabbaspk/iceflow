@@ -1,0 +1,118 @@
+/* App Shell — matching PHP header.php topbar + sidebar offset */
+
+/* --- TOPBAR --- */
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 55px;
+  background: #2c3e50;
+  z-index: 1000;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  padding: 0 15px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hamburger {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.hamburger:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-icon {
+  color: white;
+  font-size: 24px;
+}
+
+.logo-text {
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* --- USER TAG --- */
+.topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.user-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.user-icon {
+  color: #ccc;
+  font-size: 14px;
+}
+
+.user-name {
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #27ae60;
+  box-shadow: 0 0 5px #27ae60;
+}
+
+/* --- SIDEBAR --- */
+ion-menu {
+  --width: 250px;
+  margin-top: 55px;
+  --max-width: 250px;
+}
+
+/* Content area wrapper below topbar */
+.main-shell-content {
+  position: relative;
+  height: calc(100% - 55px);
+  margin-top: 55px;
+  overflow-y: auto;
+  background: #f0f4f8;
+}
+
+/* Ensure the router outlet expands */
+ion-router-outlet {
+  height: 100%;
+  display: block;
+}

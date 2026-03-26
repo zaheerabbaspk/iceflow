@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "352113998147",
+    "project_id": "iceflow-60ccc",
+    "storage_bucket": "iceflow-60ccc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:352113998147:android:86b5b8cad6195f8e9317f6",
+        "android_client_info": {
+          "package_name": "com.iceflow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVIiRhNf4v63OSVH0Xq4qnUz9lvHaCHWE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

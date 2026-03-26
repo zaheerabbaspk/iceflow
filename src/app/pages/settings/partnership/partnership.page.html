@@ -1,0 +1,154 @@
+<ion-content class="bg-slate-50">
+  <div class="max-w-[1000px] mx-auto py-12 px-5 sm:px-10">
+
+    <div class="mb-4 text-left">
+      <button routerLink="/settings"
+        class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <div class="mb-8">
+      <h1 class="text-3xl font-black text-slate-800 m-0 tracking-tight">Partnership Accounts</h1>
+      <p class="text-slate-500 font-medium mt-1">Manage partner records and shares</p>
+    </div>
+
+    <!-- Add Form -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-end gap-4 mb-6">
+      <div class="flex-1 flex flex-col gap-2">
+        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest ml-1">Partner Name <span
+            class="text-red-500">*</span></label>
+        <input type="text" [(ngModel)]="newItem.partner_name"
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-blue-500 transition-all">
+      </div>
+
+      <div class="flex-1 flex flex-col gap-2">
+        <label class="text-[11px] font-bold text-slate-400 uppercase tracking-widest ml-1">Share % <span
+            class="text-red-500">*</span></label>
+        <input type="number" [(ngModel)]="newItem.share_percentage" placeholder="e.g. 50"
+          class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-blue-500 transition-all">
+      </div>
+
+      <button (click)="saveItem()"
+        class="h-[46px] px-8 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition">
+        SAVE
+      </button>
+    </div>
+
+    <!-- Owner's Share Result -->
+    <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100 mb-6 flex items-center justify-between bg-gradient-to-r from-blue-50 to-white">
+      <div>
+        <h2 class="text-xs font-black text-blue-600 uppercase tracking-[0.2em] mb-1">Company Primary Holder</h2>
+        <div class="text-4xl font-black text-slate-900 tracking-tighter">{{ ownerName }}'s Share</div>
+        <div class="flex items-center gap-2 mt-2">
+          <div class="w-12 h-1 bg-blue-600 rounded-full"></div>
+          <span class="text-slate-500 text-sm font-medium italic">Calculated automatically</span>
+        </div>
+      </div>
+      <div class="text-right">
+        <div class="text-5xl font-black text-blue-600 tracking-tighter">{{ ownerShare }}%</div>
+        <div class="text-[11px] font-black text-slate-400 uppercase tracking-widest mt-1">Remaining Equity</div>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+      <table class="w-full border-collapse">
+        <thead>
+          <tr class="bg-slate-50">
+            <th class="p-4 text-left text-xs font-black text-slate-400 uppercase tracking-widest">ID</th>
+            <th class="p-4 text-left text-xs font-black text-slate-400 uppercase tracking-widest">Partner Name</th>
+            <th class="p-4 text-center text-xs font-black text-slate-400 uppercase tracking-widest">Share Percentage
+            </th>
+            <th class="p-4 text-center text-xs font-black text-slate-400 uppercase tracking-widest w-[100px]">Actions
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Owner Row -->
+          <tr class="border-b border-blue-50 bg-blue-50/10 hover:bg-blue-50/30 transition">
+            <td class="p-4 font-black text-blue-600 text-xs italic uppercase tracking-widest">Master</td>
+            <td class="p-4 font-bold text-slate-800">{{ ownerName }}</td>
+            <td class="p-4 font-black text-blue-700 text-center">{{ ownerShare }}%</td>
+            <td class="p-4 text-center">
+              <div class="flex justify-center gap-1">
+                <button class="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition" 
+                  (click)="editItem({ isOwner: true, partner_name: ownerName, share_percentage: ownerShare })">
+                  <ion-icon name="create-outline" class="text-lg"></ion-icon>
+                </button>
+                <button class="p-2 text-slate-300 cursor-not-allowed" disabled title="Owner cannot be deleted">
+                  <ion-icon name="trash" class="text-lg"></ion-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Partners -->
+          <tr *ngFor="let p of partnerships" class="border-b border-slate-50 last:border-0 hover:bg-slate-50/50">
+            <td class="p-4 font-semibold text-slate-500">{{ p.id }}</td>
+            <td class="p-4 font-bold text-slate-700">{{ p.partner_name }}</td>
+            <td class="p-4 font-black text-blue-600 text-center">{{ p.share_percentage }}%</td>
+            <td class="p-4 text-center">
+              <div class="flex justify-center gap-1">
+                <button class="p-2 text-blue-500 hover:bg-blue-50 rounded-lg transition" (click)="editItem(p)">
+                  <ion-icon name="create-outline" class="text-lg"></ion-icon>
+                </button>
+                <button class="p-2 text-red-500 hover:bg-red-50 rounded-lg transition" (click)="deleteItem(p.id!)">
+                  <ion-icon name="trash" class="text-lg"></ion-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="partnerships.length === 0 && ownerShare === 100">
+            <td colspan="4" class="p-10 text-center text-sm font-medium text-slate-400">No partners found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Edit Modal -->
+  <ion-modal [isOpen]="isEditModalOpen" (didDismiss)="closeEditModal()">
+    <ng-template>
+      <div class="p-8 bg-white rounded-2xl flex flex-col h-full overflow-y-auto">
+        <div class="mb-8">
+          <h2 class="text-2xl font-black text-slate-800 m-0 tracking-tight">
+            {{ editingItem?.isOwner ? 'Edit Owner Details' : 'Edit Partner Details' }}
+          </h2>
+          <p class="text-slate-500 font-medium">Update the name and percentage share</p>
+        </div>
+
+        <div class="space-y-6" *ngIf="editingItem">
+          <div class="flex flex-col gap-2">
+            <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Name</label>
+            <input type="text" [(ngModel)]="editingItem.partner_name"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-blue-500 transition-all">
+          </div>
+
+          <div class="flex flex-col gap-2" *ngIf="!editingItem.isOwner">
+            <label class="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Share Percentage (%)</label>
+            <input type="number" [(ngModel)]="editingItem.share_percentage"
+              class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-blue-500 transition-all">
+          </div>
+
+          <div class="p-4 bg-orange-50 rounded-xl border border-orange-100 flex gap-3 italic text-xs text-orange-700 font-medium" *ngIf="editingItem.isOwner">
+            <ion-icon name="information-circle-outline" class="text-lg"></ion-icon>
+            Changing the owner name will update your system profile and login name as well.
+          </div>
+        </div>
+
+        <div class="mt-10 flex gap-4">
+          <button (click)="closeEditModal()" 
+            class="flex-1 py-4 bg-slate-100 text-slate-600 font-black rounded-xl hover:bg-slate-200 transition tracking-widest text-xs">
+            CANCEL
+          </button>
+          <button (click)="saveEdit()" 
+            class="flex-1 py-4 bg-blue-600 text-white font-black rounded-xl hover:bg-blue-700 transition tracking-widest text-xs shadow-lg shadow-blue-600/20">
+            SAVE CHANGES
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

@@ -1,0 +1,399 @@
+<ion-content class="bg-[#f8fafc]">
+  <div class="report-container">
+    
+    <div class="mb-4 text-left no-print">
+      <button routerLink="/reports" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        <span>Back</span>
+      </button>
+    </div>
+
+    <!-- Header & Filter -->
+    <div class="report-header flex justify-between items-start no-print">
+      <div class="header-info">
+        <h3>
+          <ion-icon [name]="viewMode === 'sales' ? 'analytics-outline' : (viewMode === 'cash' ? 'wallet-outline' : (viewMode === 'exp' ? 'remove-circle-outline' : 'people-outline'))" class="me-2 text-primary"></ion-icon>
+          <ng-container [ngSwitch]="viewMode">
+            <span *ngSwitchCase="'sales'">Daily Sales Report</span>
+            <span *ngSwitchCase="'cash'">Daily Cash Flow</span>
+            <span *ngSwitchCase="'exp'">Daily Expenditures</span>
+            <span *ngSwitchCase="'cust'">Customer Visit Logs</span>
+          </ng-container>
+        </h3>
+        <p class="text-muted">{{ company.name }} | {{ company.address }}</p>
+      </div>
+      <div class="flex gap-2">
+        <button (click)="printReport()" title="Print"
+          class="h-10 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md">
+          <ion-icon name="print-outline"></ion-icon>
+          <span class="hidden sm:inline">Print</span>
+        </button>
+        <button (click)="downloadPDF()" title="Save as PDF"
+          class="h-10 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md shadow-rose-200">
+          <ion-icon name="document-text-outline"></ion-icon>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
+        <button (click)="shareWhatsApp()" title="Share on WhatsApp"
+          class="h-10 px-4 bg-green-500 hover:bg-green-600 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md shadow-green-200">
+          <ion-icon name="logo-whatsapp"></ion-icon>
+          <span class="hidden sm:inline">WhatsApp</span>
+        </button>
+      </div>
+    </div>
+
+      <div class="filter-controls no-print">
+        <div class="date-picker-group">
+          <label>Audit Date</label>
+          <input type="date" [(ngModel)]="selectedDate" (change)="loadReport()" class="date-input">
+        </div>
+        <ion-segment [(ngModel)]="viewMode" mode="ios" class="view-segment" (ionChange)="loadReport()">
+          <ion-segment-button value="sales">
+            <ion-label>Sales</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="cash">
+            <ion-label>Cash</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="exp">
+            <ion-label>Exp.</ion-label>
+          </ion-segment-button>
+          <ion-segment-button value="cust">
+            <ion-label>Cust.</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </div>
+
+    <div *ngIf="summary" class="animate-in fade-in duration-500 a4-report">
+      
+      <!-- Print Only Header -->
+      <div class="hidden print:block p-8 border-b-2 border-slate-900 text-center mb-6">
+        <h1 class="text-4xl font-black text-slate-900 m-0 uppercase tracking-tighter">{{ company.name }}</h1>
+        <p class="text-slate-700 font-bold mt-1 text-sm">{{ company.address }} | Ph: {{ company.phone }}</p>
+        <div class="mt-8 flex justify-between items-end border-t-2 border-slate-900 pt-4 text-left">
+          <div>
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Report Type</div>
+            <div class="text-2xl font-black text-slate-900">{{ viewMode === 'sales' ? 'Daily Sales Summary' : 'Daily Cash Statement' }}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Audit Date</div>
+            <div class="text-lg font-black text-slate-900">{{ selectedDate | date:'dd MMM yyyy' }}</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Print Only Summary Table -->
+      <table class="report-table mb-8 hidden print:table">
+        <thead>
+          <tr class="bg-slate-900 text-white text-[10px] uppercase">
+            <th>Metric</th>
+            <th class="text-right">Value</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="viewMode === 'sales'">
+              <td>Total Revenue</td>
+              <td class="text-right font-bold">{{ summary.kpis.total_revenue | number }}</td>
+          </tr>
+          <tr *ngIf="viewMode === 'sales'">
+              <td>Cash Collected</td>
+              <td class="text-right font-bold text-emerald-600">{{ summary.kpis.cash_collected | number }}</td>
+          </tr>
+          <tr *ngIf="viewMode === 'sales'">
+              <td>Credit Sales (Udhaar)</td>
+              <td class="text-right font-bold text-rose-500">{{ summary.kpis.credit_sales | number }}</td>
+          </tr>
+          <tr *ngIf="viewMode === 'sales'">
+              <td>Total Blocks Sold</td>
+              <td class="text-right font-bold">{{ summary.kpis.total_items_sold }}</td>
+          </tr>
+          <tr *ngIf="viewMode === 'cash'">
+              <td>Opening Balance</td>
+              <td class="text-right font-bold">{{ summary.opening_balance | number }}</td>
+          </tr>
+          <tr *ngIf="viewMode === 'cash'">
+              <td>Today's Receipts</td>
+              <td class="text-right font-bold text-emerald-600">{{ summary.cash_in | number }}</td>
+          </tr>
+          <tr *ngIf="viewMode === 'cash'">
+              <td>Today's Credit Sales</td>
+              <td class="text-right font-bold text-rose-500">{{ summary.total_credit_sales | number }}</td>
+          </tr>
+          <tr *ngIf="viewMode === 'cash'">
+              <td>Closing Balance</td>
+              <td class="text-right font-bold text-blue-600">{{ summary.closing_balance | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- SALES VIEW -->
+      <div *ngIf="viewMode === 'sales'">
+        <div class="stats-grid no-print">
+          <div class="kpi-card card-total">
+            <label>Total Revenue</label>
+            <div class="amount">{{ summary.kpis.total_revenue | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-card card-cash">
+            <label>Cash Collected</label>
+            <div class="amount text-success">{{ summary.kpis.cash_collected | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-card card-credit">
+            <label>Credit Sales</label>
+            <div class="amount text-warning">{{ summary.kpis.credit_sales | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-card card-qty">
+            <label>Total Blocks Sold</label>
+            <div class="amount">{{ summary.kpis.total_items_sold }}</div>
+          </div>
+        </div>
+
+        <div class="dashboard-row">
+          <div class="white-card">
+            <div class="card-title">
+              <ion-icon name="cube-outline"></ion-icon> Product Summary
+            </div>
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th>Product Name</th>
+                  <th>Qty Sold</th>
+                  <th class="text-end">Total Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let p of summary.products">
+                  <td class="fw-bold">{{ p.item_name }}</td>
+                  <td>{{ p.total_qty }}</td>
+                  <td class="text-end fw-bold text-primary">Rs {{ p.total_amount | number:'1.2-2' }}</td>
+                </tr>
+                <tr *ngIf="summary.products.length === 0">
+                  <td colspan="3" class="empty-state">No sales found for this date.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="white-card text-center">
+            <div class="card-title justify-content-center">
+              <ion-icon name="pie-chart-outline"></ion-icon> Sales Mix
+            </div>
+            <div class="mix-box">
+               <div class="mix-percentage">{{ summary.kpis.cash_percentage }}%</div>
+               <div class="mix-label">Today's Cash Flow</div>
+            </div>
+            <p class="text-muted mt-4 small no-print">
+              This chart represents the ratio between Cash receipts and Credit (Udhaar) bookings.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASH FLOW VIEW -->
+      <div *ngIf="viewMode === 'cash'">
+        <div class="stats-grid grid-4 no-print">
+          <div class="kpi-card card-opening">
+            <label>Cash in Hand (Opening)</label>
+            <div class="amount">Rs {{ summary.opening_balance | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-card card-in">
+            <label>Today's Receipts</label>
+            <div class="amount text-success">+ {{ summary.cash_in | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-card card-out">
+            <label>Today's Credit Sales</label>
+            <div class="amount text-warning">Rs {{ summary.total_credit_sales | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-card card-closing">
+            <label>Final Cash in Hand</label>
+            <div class="amount text-primary">Rs {{ summary.closing_balance | number:'1.2-2' }}</div>
+          </div>
+        </div>
+
+        <div class="dashboard-row lg-2-1">
+          <div class="white-card">
+            <div class="card-header-flex">
+              <div class="card-title"><ion-icon name="list-outline"></ion-icon> Today's Activity</div>
+              <a routerLink="/settlements" class="btn-outline-primary">View Full Ledger</a>
+            </div>
+            <table class="report-table cell-spacing">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Account/Customer</th>
+                  <th>Description</th>
+                  <th class="text-end">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let trx of summary.transactions">
+                  <td><span class="trx-badge" [class.in]="trx.type === 'Cash In'" [class.out]="trx.type !== 'Cash In'">{{ trx.type }}</span></td>
+                  <td>{{ trx.acc }}</td>
+                  <td>{{ trx.desc }}</td>
+                  <td class="text-end fw-bold">Rs {{ trx.amount | number:'1.2-2' }}</td>
+                </tr>
+                <tr *ngIf="summary.transactions.length === 0">
+                  <td colspan="4" class="empty-state">No activity recorded for this date.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="white-card">
+            <div class="card-title"><ion-icon name="information-circle-outline"></ion-icon> Cash Summary</div>
+            <div class="summary-box">
+              <div class="summary-row">
+                <span>Daily Cash In:</span>
+                <span class="text-success fw-bold">+ {{ summary.cash_in | number:'1.2-2' }}</span>
+              </div>
+              <div class="summary-row">
+                <span>Daily Cash Out:</span>
+                <span class="text-danger fw-bold">- {{ summary.cash_out | number:'1.2-2' }}</span>
+              </div>
+              <div class="summary-row text-muted small mt-2">
+                <span>(Credit Sales Info):</span>
+                <span>Rs {{ summary.total_credit_sales | number:'1.2-2' }}</span>
+              </div>
+              <hr class="summary-divider">
+              <div class="summary-row total-row">
+                <span>Net Cash Change:</span>
+                <span [class.text-success]="summary.cash_in > summary.cash_out" [class.text-danger]="summary.cash_in < summary.cash_out">
+                  Rs {{ (summary.cash_in - summary.cash_out) | number:'1.2-2' }}
+                </span>
+              </div>
+            </div>
+            <p class="summary-footer">* Cash calculations follow strict audit rules: Credit Sales (Udhaar) are excluded from actual Cash-in-Hand.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPENSE VIEW -->
+      <div *ngIf="viewMode === 'exp' && summary">
+        <div class="stats-grid no-print">
+          <div class="kpi-card card-out">
+            <label>Total Daily Expense</label>
+            <div class="amount text-danger">Rs {{ summary.totalExpense | number }}</div>
+          </div>
+          <div class="kpi-card bg-white">
+            <label>Expense Vouchers</label>
+            <div class="amount text-slate-800">{{ summary.totalVouchers }}</div>
+          </div>
+        </div>
+
+        <div class="white-card mt-6">
+          <div class="card-title">
+            <ion-icon name="list-outline"></ion-icon> Expense Breakdown
+          </div>
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Description</th>
+                <th class="text-end">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of summary.breakdown">
+                <td class="font-bold text-slate-700">{{ item.category }}</td>
+                <td class="text-slate-500">{{ item.description }}</td>
+                <td class="text-end font-bold text-rose-600">Rs {{ item.amount | number }}</td>
+              </tr>
+              <tr *ngIf="!summary.breakdown?.length">
+                <td colspan="3" class="empty-state">No expenses recorded for this date.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CUSTOMER RANKING VIEW -->
+      <div *ngIf="viewMode === 'cust' && summary">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6 no-print">
+          <div class="kpi-card bg-blue-600 text-white">
+            <label class="text-blue-100">Active Customers</label>
+            <div class="amount text-white">{{ summary.activeCustomers }}</div>
+          </div>
+          <div class="kpi-card bg-white border-2 border-slate-100">
+            <label>Total Blocks sold</label>
+            <div class="amount text-slate-800">{{ summary.totalUnitsSold }}</div>
+          </div>
+          <div class="kpi-card bg-amber-500 text-white">
+            <label class="text-amber-100">Top Buyer</label>
+            <div class="amount text-white text-lg truncate">{{ summary.topBuyer }}</div>
+          </div>
+        </div>
+
+        <div class="white-card">
+          <div class="card-title">
+            <ion-icon name="people-outline"></ion-icon> Customer Sales Ranking
+          </div>
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Customer Name</th>
+                <th>Qty (Blocks)</th>
+                <th class="text-end">Billing Amt.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let rank of summary.rankings; let i = index">
+                <td class="text-center font-black text-slate-300">#{{ i + 1 }}</td>
+                <td class="font-bold text-slate-800">{{ rank.customer_name }}</td>
+                <td class="font-medium">{{ rank.total_purchased }} Blocks</td>
+                <td class="text-end font-black text-blue-600">Rs {{ rank.billing_amount | number }}</td>
+              </tr>
+              <tr *ngIf="!summary.rankings?.length">
+                <td colspan="4" class="empty-state">No customer activity for this date.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- THERMAL SLIP VIEW (Only visible in Print) -->
+  <div class="thermal-slip-container print-only" *ngIf="summary">
+    <div class="slip-header">
+      <h2>{{ company.name }}</h2>
+      <p>{{ company.address }}</p>
+      <div class="divider"></div>
+      <h3>DAILY SUMMARY - {{ viewMode | uppercase }}</h3>
+      <p>Date: {{ selectedDate | date:'dd-MMM-yyyy' }}</p>
+      <div class="divider"></div>
+    </div>
+
+    <div class="slip-content">
+      <!-- Sales Slip -->
+      <div *ngIf="viewMode === 'sales' && summary.kpis">
+        <div class="slip-row"><span>Total Revenue:</span> <span>Rs {{ summary.kpis.total_revenue | number }}</span></div>
+        <div class="slip-row"><span>Cash Rec:</span> <span>Rs {{ summary.kpis.cash_collected | number }}</span></div>
+        <div class="slip-row"><span>Credit Sale:</span> <span>Rs {{ summary.kpis.credit_sales | number }}</span></div>
+        <div class="slip-row"><span>Blocks Sold:</span> <span>{{ summary.kpis.total_items_sold }}</span></div>
+      </div>
+
+      <!-- Cash Slip -->
+      <div *ngIf="viewMode === 'cash'">
+        <div class="slip-row"><span>Opening Bal:</span> <span>Rs {{ summary.opening_balance | number }}</span></div>
+        <div class="slip-row"><span>Receipts:</span> <span>Rs {{ summary.cash_in | number }}</span></div>
+        <div class="slip-row"><span>Closing Bal:</span> <span>Rs {{ summary.closing_balance | number }}</span></div>
+      </div>
+
+      <!-- Expense Slip -->
+      <div *ngIf="viewMode === 'exp'">
+        <div class="slip-row"><span>Total Exp:</span> <span>Rs {{ summary.totalExpense | number }}</span></div>
+        <div class="slip-row"><span>Vouchers:</span> <span>{{ summary.totalVouchers }}</span></div>
+      </div>
+
+      <!-- Customer Slip -->
+      <div *ngIf="viewMode === 'cust'">
+        <div class="slip-row"><span>Active Cust:</span> <span>{{ summary.activeCustomers }}</span></div>
+        <div class="slip-row"><span>Top Buyer:</span> <span>{{ summary.topBuyer }}</span></div>
+      </div>
+    </div>
+
+    <div class="slip-footer">
+      <div class="divider"></div>
+      <p>Generated by IceFlow ERP</p>
+      <p>{{ todayDate }}</p>
+    </div>
+  </div>
+</ion-content>

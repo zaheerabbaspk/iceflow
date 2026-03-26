@@ -1,0 +1,99 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="px-4 py-2 bg-slate-50">
+    <div class="flex items-center justify-between w-full px-4 gap-4">
+      <div class="flex items-center gap-4">
+        <h1 class="text-3xl font-black text-slate-800 m-0 tracking-tight">Rate Management</h1>
+      </div>
+      <div class="bg-white px-4 py-2 rounded-xl border border-slate-100 shadow-sm text-sm font-bold text-blue-600">
+        {{ displayDate }}
+      </div>
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="bg-slate-50">
+  <div class="max-w-[1000px] mx-auto py-12 px-6">
+    <div class="mb-4 text-left">
+      <button routerLink="/settings" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
+      
+      <!-- Left Card: Active Rate -->
+      <div class="bg-[#0f172a] rounded-[3rem] p-12 transition-all hover:shadow-2xl hover:shadow-blue-900/20 group relative overflow-hidden flex flex-col justify-center min-h-[350px]">
+        <div class="absolute -right-10 -top-10 w-40 h-40 bg-blue-500/10 rounded-full blur-3xl group-hover:bg-blue-500/20 transition-all"></div>
+        
+        <div class="relative z-10">
+          <p class="text-slate-400 font-bold mb-4 tracking-wide uppercase text-xs">Active Rate</p>
+          <div class="flex flex-col gap-1">
+            <h3 class="text-xl font-black text-blue-400 mb-2 uppercase tracking-widest">{{ activeIceProduct?.item_name }}</h3>
+            <h2 class="text-6xl sm:text-7xl font-black text-white whitespace-nowrap">
+              Rs. {{ (activeIceProduct?.item_price || 0) | number }}
+            </h2>
+            <div class="flex items-center gap-2 mt-4">
+              <div class="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center">
+                <ion-icon name="checkmark-circle-outline" class="text-white text-lg"></ion-icon>
+              </div>
+              <span class="text-emerald-500 font-black text-sm tracking-tight uppercase">Live System Linked</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Card: Update Price -->
+      <div class="bg-white rounded-[3rem] p-12 shadow-2xl shadow-slate-200/50 border border-slate-100 flex flex-col justify-center min-h-[350px]">
+        <h3 class="text-2xl font-black text-slate-800 mb-8">Update New Price</h3>
+        
+        <div class="mb-6">
+          <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">
+            Select Item
+          </label>
+          <select 
+            [(ngModel)]="activeIceProduct" 
+            (change)="onProductChange()"
+            class="w-full bg-slate-50 border-2 border-slate-100 rounded-2xl px-6 py-4 text-lg font-bold text-slate-700 outline-none focus:border-blue-500 transition-all shadow-sm appearance-none"
+          >
+            <option *ngFor="let p of products" [ngValue]="p">{{ p.item_name }}</option>
+          </select>
+        </div>
+
+        <div class="mb-8">
+          <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 ml-1">
+            New Amount (PKR)
+          </label>
+          <div class="relative group">
+            <div class="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-black text-slate-300 group-focus-within:text-blue-500 transition-colors">Rs.</div>
+            <input 
+              type="number" 
+              [(ngModel)]="newRate"
+              placeholder="000"
+              class="w-full bg-white border-2 border-slate-100 rounded-2xl pl-20 pr-6 py-6 text-3xl font-black text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/5 transition-all shadow-sm"
+            >
+          </div>
+        </div>
+
+        <button 
+          (click)="updateRate()"
+          class="w-full py-6 bg-blue-600 text-white rounded-2xl font-black text-lg uppercase tracking-widest shadow-xl shadow-blue-600/30 hover:bg-blue-700 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-3"
+        >
+          Save & Sync All
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Info Banner (Optional, for premium feel) -->
+    <div class="mt-12 p-6 bg-blue-50/50 rounded-3xl border border-blue-100/50 flex items-center gap-4">
+      <div class="w-12 h-12 bg-white rounded-2xl shadow-sm flex items-center justify-center text-blue-600">
+        <ion-icon name="star-outline" class="text-2xl"></ion-icon>
+      </div>
+      <div>
+        <h4 class="font-black text-slate-800 m-0">Global Price Update</h4>
+        <p class="text-sm text-slate-500 font-medium m-0">Naya rate tamam orders aur inventory checkouts par foran apply ho jaye ga.</p>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

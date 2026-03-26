@@ -1,0 +1,292 @@
+.print-bg {
+    --background: #f8fafc;
+}
+
+.print-wrapper {
+    max-width: 900px;
+    margin: 60px auto 0;
+    padding: 30px 20px;
+}
+
+/* Format Cards */
+.format-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.format-card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 20px;
+    text-align: center;
+    border: 2.5px solid transparent;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+
+    ion-icon {
+        font-size: 32px;
+        margin-bottom: 10px;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    strong {
+        display: block;
+        font-size: 14px;
+        color: #1e293b;
+        font-weight: 800;
+    }
+
+    small {
+        font-size: 10px;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    &.active {
+        border-color: #3b82f6;
+        background: #f0f7ff;
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px -3px rgba(59, 130, 246, 0.15);
+        
+        strong { color: #2563eb; }
+    }
+    
+    .focus-indicator {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: #3b82f6;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    &:hover:not(.active) {
+        border-color: #e2e8f0;
+        background: #f8fafc;
+    }
+}
+
+/* Settings Box */
+.settings-container {
+    background: #fff;
+    border-radius: 24px;
+    padding: 30px;
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.05);
+    border: 1px solid #f1f5f9;
+}
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid #f1f5f9;
+
+    &:last-child { border-bottom: none; }
+
+    .setting-info {
+        strong {
+            display: block;
+            font-size: 15px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+        small {
+            font-size: 13px;
+            color: #64748b;
+        }
+    }
+}
+
+/* Select & Toggle Customization */
+.custom-select {
+    padding: 10px 15px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    font-weight: 700;
+    color: #1e293b;
+    outline: none;
+    cursor: pointer;
+}
+
+ion-toggle {
+    --handle-background: #fff;
+    --handle-background-checked: #fff;
+    --background: #e2e8f0;
+    --background-checked: #10b981;
+}
+
+/* Invoice Preview */
+.preview-section {
+    margin-top: 40px;
+    
+    .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        
+        h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+            color: #1e293b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .preview-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            cursor: pointer;
+
+            ion-icon { font-size: 18px; }
+
+            &.print { background: #eff6ff; color: #1d4ed8; border-color: #dbeafe; }
+            &.download { background: #fff1f2; color: #be123c; border-color: #ffe4e6; }
+            &.whatsapp { background: #ecfdf5; color: #047857; border-color: #d1fae5; }
+
+            &:hover {
+                transform: translateY(-2px);
+                filter: brightness(0.95);
+                box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            }
+        }
+    }
+}
+
+.invoice-preview {
+    background: #fff;
+    border-radius: 4px;
+    padding: 30px;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.1);
+    max-width: 600px;
+    margin: 0 auto;
+    font-size: 11px;
+    color: #333;
+    line-height: 1.4;
+    border: 1px solid #ddd;
+
+    .inv-header {
+        text-align: center;
+        border-bottom: 2px solid #333;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+        
+        h2 { margin: 0; font-size: 20px; font-weight: 900; }
+        p { margin: 2px 0; font-size: 10px; font-weight: 600; color: #555; }
+    }
+
+    .inv-info {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        
+        .info-col {
+            strong { font-weight: 800; }
+        }
+    }
+
+    .inv-table {
+        width: 100%;
+        border-collapse: collapse;
+        
+        th {
+            background: #f1f5f9;
+            padding: 6px 10px;
+            text-align: left;
+            border: 1px solid #cbd5e1;
+            font-weight: 800;
+        }
+        
+        td {
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        tfoot {
+            font-weight: 900;
+            background: #f8fafc;
+            tr td { border: 1px solid #cbd5e1; }
+        }
+    }
+
+    .inv-footer {
+        margin-top: 25px;
+        text-align: center;
+        font-style: italic;
+        font-weight: 600;
+        color: #64748b;
+    }
+}
+
+.urdu-text {
+    font-family: 'Urdu', serif;
+    direction: rtl;
+    text-align: right;
+    display: block;
+    font-size: 13px;
+    margin-top: 2px;
+}
+
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 600px) {
+    .format-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media print {
+    ion-header, 
+    ion-toolbar, 
+    .flex.items-center.justify-between.mb-8,
+    .format-grid, 
+    .settings-container, 
+    .preview-header,
+    ion-back-button,
+    .header-flex {
+        display: none !important;
+    }
+
+    .print-wrapper {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+
+    .preview-section {
+        margin: 0 !important;
+        display: block !important;
+    }
+
+    .invoice-preview {
+        display: block !important;
+        visibility: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 auto !important;
+        padding: 20px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: white !important;
+    }
+}

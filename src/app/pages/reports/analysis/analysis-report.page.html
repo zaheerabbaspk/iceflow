@@ -1,0 +1,184 @@
+<ion-content class="bg-[#f8fafc]">
+  <div class="report-container">
+    
+    <div class="mb-4 text-left no-print">
+      <button routerLink="/reports" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        <span>Back</span>
+      </button>
+    </div>
+
+    <!-- Header Section -->
+    <div class="report-header flex justify-between items-start no-print">
+      <div class="header-info">
+        <h3>
+          <ion-icon [name]="mode === 'expense' ? 'pie-chart-outline' : 'people-outline'" class="me-2 text-primary"></ion-icon>
+          {{ mode === 'expense' ? 'Cash vs Expense Analysis' : 'Customer Purchase Ranking' }}
+        </h3>
+        <p class="text-muted">{{ company.name }} | {{ company.address }}</p>
+      </div>
+      <div class="header-actions flex gap-2">
+        <button (click)="printReport()" title="Print"
+          class="h-10 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md">
+          <ion-icon name="print-outline"></ion-icon>
+          <span class="hidden sm:inline">Print</span>
+        </button>
+        <button (click)="downloadPDF()" title="Save as PDF"
+          class="h-10 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md shadow-rose-200">
+          <ion-icon name="document-text-outline"></ion-icon>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
+        <button (click)="shareWhatsApp()" title="Share on WhatsApp"
+          class="h-10 px-4 bg-green-500 hover:bg-green-600 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md shadow-green-200">
+          <ion-icon name="logo-whatsapp"></ion-icon>
+          <span class="hidden sm:inline">WhatsApp</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-controls no-print mb-6">
+      <div class="date-picker-group">
+        <label>Audit Date</label>
+        <input type="date" [(ngModel)]="selectedDate" (change)="loadAnalysis()" class="date-input">
+      </div>
+    </div>
+
+    <div class="a4-report">
+      <!-- Print Only Header -->
+      <div class="hidden print:block p-8 border-b-2 border-slate-900 text-center mb-6">
+        <h1 class="text-4xl font-black text-slate-900 m-0 uppercase tracking-tighter">{{ company.name }}</h1>
+        <p class="text-slate-700 font-bold mt-1 text-sm">{{ company.address }} | Ph: {{ company.phone }}</p>
+        <div class="mt-8 flex justify-between items-end border-t-2 border-slate-900 pt-4 text-left">
+          <div>
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Analysis Mode</div>
+            <div class="text-2xl font-black text-slate-900">{{ mode === 'expense' ? 'Cash & Expense Analysis' : 'Customer Activity Ranking' }}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Audit Date</div>
+            <div class="text-lg font-black text-slate-900">{{ selectedDate | date:'dd MMM yyyy' }}</div>
+          </div>
+        </div>
+      </div>
+
+    <!-- EXPENSE MODE -->
+    <div *ngIf="mode === 'expense' && expenseData" class="animate-in fade-in duration-500">
+      <div class="stats-grid no-print">
+        <div class="kpi-card-simple color-info">
+          <small>CASH IN HAND (EST.)</small>
+          <div class="amount">Rs {{ expenseData.cashInHand | number:'1.2-2' }}</div>
+        </div>
+        <div class="kpi-card-simple color-danger">
+          <small>TODAY'S TOTAL PAYMENTS</small>
+          <div class="amount">Rs {{ expenseData.totalExpense | number:'1.2-2' }}</div>
+        </div>
+        <div class="kpi-card-simple color-success">
+          <small>TOTAL TRANSACTIONS</small>
+          <div class="amount">{{ expenseData.totalVouchers }} Entries</div>
+        </div>
+      </div>
+
+      <div class="dashboard-row">
+        <div class="white-card">
+          <div class="card-title"><ion-icon name="list-outline"></ion-icon> Transaction Breakdown</div>
+          <table class="report-table">
+            <thead>
+              <tr><th>Account</th><th>Details</th><th class="text-end">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of expenseData.breakdown">
+                <td><strong>{{ item.category }}</strong></td>
+                <td class="text-muted">{{ item.description }}</td>
+                <td class="text-end fw-bold">Rs {{ item.amount | number:'1.2-2' }}</td>
+              </tr>
+              <tr *ngIf="expenseData.breakdown.length === 0">
+                <td colspan="3" class="empty-state">No expenses found for this date.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="white-card text-center">
+          <div class="card-title justify-content-center">Liquidity Analysis</div>
+          <div class="liquidity-mix">
+             <div class="ratio-bar">
+                <div class="available" [style.width.%]="(expenseData.cashInHand / (expenseData.cashInHand + expenseData.totalExpense) * 100)"></div>
+             </div>
+             <div class="ratio-labels">
+                <span>Available Cash</span>
+                <span>Expenses</span>
+             </div>
+          </div>
+          <div class="status-box mt-4" [ngClass]="expenseData.cashInHand >= expenseData.totalExpense ? 'safe' : 'alert'">
+             <strong>Status:</strong> 
+             {{ expenseData.cashInHand >= expenseData.totalExpense ? 'Liquidity is Healthy' : 'Cash Shortage Alert!' }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CUSTOMER MODE -->
+    <div *ngIf="mode === 'customer' && customerData" class="animate-in fade-in duration-500">
+      <div class="stats-grid grid-4 no-print">
+        <div class="kpi-card-alt border-blue">
+          <label>Total Units Sold</label>
+          <div class="val">{{ customerData.totalUnitsSold }} Units</div>
+        </div>
+        <div class="kpi-card-alt border-green">
+          <label>Total Revenue</label>
+          <div class="val">Rs {{ customerData.totalRevenue | number:'1.2-2' }}</div>
+        </div>
+        <div class="kpi-card-alt border-orange">
+          <label>Top Buyer Today</label>
+          <div class="val text-truncate" style="max-width: 150px;">{{ customerData.topBuyer }}</div>
+        </div>
+        <div class="kpi-card-alt border-navy">
+          <label>Daily Customers</label>
+          <div class="val">{{ customerData.activeCustomers }} Active</div>
+        </div>
+      </div>
+
+      <div class="dashboard-row lg-2-1">
+        <div class="white-card">
+          <div class="card-title">🏆 Top Purchasers (Detailed List)</div>
+          <table class="report-table">
+            <thead>
+              <tr><th>#</th><th>Customer Name</th><th>Product</th><th class="text-center">Qty</th><th class="text-end">Amount</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let rank of customerData.rankings; let i = index">
+                <td><span class="rank-num">{{ i + 1 }}</span></td>
+                <td class="fw-bold">{{ rank.customer_name }}</td>
+                <td class="text-muted">{{ rank.item_name }}</td>
+                <td class="text-center fw-bold text-primary">{{ rank.total_purchased }}</td>
+                <td class="text-end fw-bold">Rs {{ rank.billing_amount | number:'1.2-2' }}</td>
+              </tr>
+              <tr *ngIf="customerData.rankings.length === 0">
+                <td colspan="5" class="empty-state">No records found for this date.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="white-card text-center">
+           <div class="card-title">Sales Mix Trend</div>
+           <div class="mix-donut">
+              <div class="donut-center">
+                 <span class="pct">100%</span>
+                 <span class="lbl">Credit</span>
+              </div>
+           </div>
+           <div class="mix-info-box mt-4">
+              <div class="d-flex justify-content-between mb-2">
+                 <span>Cash Contribution:</span>
+                 <b class="text-success">0%</b>
+              </div>
+              <div class="progress-bar-flat"><div class="fill" style="width:0%"></div></div>
+           </div>
+        </div>
+      </div>
+    </div>
+
+    </div><!-- /a4-report -->
+
+  </div><!-- /report-container -->
+</ion-content>

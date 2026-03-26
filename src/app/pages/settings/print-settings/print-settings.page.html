@@ -1,0 +1,164 @@
+<ion-content class="print-bg">
+  <div class="print-wrapper">
+
+    <div class="mb-4 text-left">
+      <button routerLink="/settings" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <!-- Top Navigation -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="text-3xl font-black text-slate-800 m-0 tracking-tight flex items-center gap-3">
+          <ion-icon name="print-outline" class="text-blue-600"></ion-icon>
+          Print & Export
+        </h1>
+        <p class="text-slate-500 font-medium mt-1 uppercase text-xs tracking-widest">Configure Invoice Formats & Automation</p>
+      </div>
+    </div>
+
+    <!-- Format Cards -->
+    <div class="format-grid">
+      <div class="format-card" [class.active]="primary_mode === 'PDF'" (click)="selectMode('PDF')">
+        <ion-icon name="document-text-outline" class="text-rose-500"></ion-icon>
+        <strong>PDF Export</strong>
+        <small>A4 / LETTER SIZE</small>
+        <div class="focus-indicator" *ngIf="primary_mode === 'PDF'"></div>
+      </div>
+      <div class="format-card" [class.active]="primary_mode === 'THERMAL'" (click)="selectMode('THERMAL')">
+        <ion-icon name="receipt-outline" class="text-blue-500"></ion-icon>
+        <strong>Thermal Print</strong>
+        <small>80MM POS PAPER</small>
+        <div class="focus-indicator" *ngIf="primary_mode === 'THERMAL'"></div>
+      </div>
+      <div class="format-card" [class.active]="primary_mode === 'WHATSAPP'" (click)="selectMode('WHATSAPP')">
+        <ion-icon name="logo-whatsapp" class="text-emerald-500"></ion-icon>
+        <strong>WhatsApp JPG</strong>
+        <small>AUTO SHARE IMAGE</small>
+        <div class="focus-indicator" *ngIf="primary_mode === 'WHATSAPP'"></div>
+      </div>
+      <div class="format-card" [class.active]="primary_mode === 'URDU'" (click)="selectMode('URDU')">
+        <ion-icon name="language-outline" class="text-indigo-500"></ion-icon>
+        <strong>Dual Lang</strong>
+        <small>ENGLISH + URDU</small>
+        <div class="focus-indicator" *ngIf="primary_mode === 'URDU'"></div>
+      </div>
+    </div>
+
+    <!-- Main Settings Box -->
+    <div class="settings-container">
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Default Paper Size</strong>
+          <small>Choose your standard office printer size</small>
+        </div>
+        <select [(ngModel)]="settings.paper_size" class="custom-select">
+          <option value="A4">Standard A4 Size</option>
+          <option value="A5">Small A5 Size</option>
+          <option value="Thermal80">Thermal 80mm</option>
+        </select>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Automatic Printing</strong>
+          <small>Print receipt immediately after sale save</small>
+        </div>
+        <ion-toggle [(ngModel)]="settings.print_receipt"></ion-toggle>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Bill in Urdu Translation</strong>
+          <small>Show product names in Urdu on the bill</small>
+        </div>
+        <ion-toggle [(ngModel)]="settings.urdu_print"></ion-toggle>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-info">
+          <strong>Direct WhatsApp Share</strong>
+          <small>Open WhatsApp after every sale entry</small>
+        </div>
+        <ion-toggle [(ngModel)]="settings.auto_whatsapp"></ion-toggle>
+      </div>
+
+      <div class="mt-8">
+        <button (click)="saveSettings()" 
+                class="w-full py-5 bg-slate-900 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black transition-all shadow-xl shadow-slate-900/20 active:scale-95 flex items-center justify-center gap-3">
+          <ion-icon name="save-outline" class="text-lg"></ion-icon>
+          Save All Print Settings
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Preview -->
+    <div class="preview-section">
+      <div class="preview-header">
+        <h3>Live Preview ({{ settings.paper_size }} Sample)</h3>
+        <div class="flex gap-2">
+           <button class="preview-btn print" (click)="testPrint()">
+             <ion-icon name="print-outline"></ion-icon> Print
+           </button>
+           <button class="preview-btn download" (click)="downloadPDF()">
+             <ion-icon name="document-text-outline"></ion-icon> PDF
+           </button>
+           <button class="preview-btn whatsapp" (click)="shareWhatsApp()">
+             <ion-icon name="logo-whatsapp"></ion-icon> Share
+           </button>
+        </div>
+      </div>
+
+      <div class="invoice-preview">
+        <div class="inv-header">
+          <h2>{{ company.name || 'Company Name' }}</h2>
+          <p>{{ company.address || 'Address' }} | {{ company.phone || 'Phone' }}</p>
+        </div>
+
+        <div class="inv-info">
+          <div class="info-col">
+            <strong>Customer:</strong> Cash Customer<br>
+            <strong>Date:</strong> 18-Mar-2026
+          </div>
+          <div class="info-col text-right">
+            <strong>Invoice #:</strong> 8821<br>
+            <span class="urdu-text" *ngIf="settings.urdu_print">بل نمبر: ۸۸۲۱</span>
+          </div>
+        </div>
+
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th>Item / <span class="urdu-text inline" *ngIf="settings.urdu_print">تفصیل</span></th>
+              <th class="text-center">Qty</th>
+              <th class="text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                Ice Block 25KG
+                <span class="urdu-text" *ngIf="settings.urdu_print">برف بلاک</span>
+              </td>
+              <td class="text-center">10</td>
+              <td class="text-right font-bold">2,500</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" class="text-right font-black">Grand Total / <span class="urdu-text inline" *ngIf="settings.urdu_print">کل رقم</span></td>
+              <td class="text-right text-base font-black">2,500</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div class="inv-footer">
+          {{ settings.footer_text || 'Thank you for your business!' }}
+          <span class="urdu-text" *ngIf="settings.urdu_print">کاروبار کا شکریہ!</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

@@ -1,0 +1,60 @@
+<!--
+  Sidebar Component — matches PHP header.php sidebar exactly
+  - Menu items with icon-box + label
+  - Dropdown sections for Cash/Bank, Purchase, Sales
+  - Hover animation: icon spin + border glow
+  - Sign out at bottom with red color
+-->
+<ion-content class="sidebar-content" style="--background: #ffffff;">
+  <div class="sidebar-inner">
+
+    <!-- Menu Items -->
+    <div class="menu-items">
+      <ng-container *ngFor="let item of menuItems">
+
+        <!-- Simple Menu Link (no children) -->
+        <a *ngIf="!item.children" [routerLink]="item.url" class="menu-link" [class.active]="isActive(item)"
+          (click)="closeSidebar()">
+          <div class="icon-box">
+            <i [class]="item.icon"></i>
+          </div>
+          <span>{{ item.title }}</span>
+        </a>
+
+        <!-- Dropdown Wrapper (with children) -->
+        <div *ngIf="item.children" class="dropdown-wrapper">
+          <div class="menu-link" (click)="toggleMenu(item.title)" [class.active]="isActive(item)">
+            <div class="icon-box">
+              <i [class]="item.icon"></i>
+            </div>
+            <span>{{ item.title }}</span>
+            <i *ngIf="!item.hideChevron" class="fa-solid fa-chevron-down dropdown-arrow"
+              [class.open]="openMenus[item.title]"></i>
+          </div>
+          <div class="dropdown-container" [class.show]="openMenus[item.title]">
+            <a *ngFor="let child of item.children" [routerLink]="child.url" class="menu-link sub-link"
+              [class.active]="isChildActive(child)" (click)="closeSidebar()">
+              <div class="icon-box">
+                <i [class]="child.icon"></i>
+              </div>
+              <span>{{ child.title }}</span>
+            </a>
+          </div>
+        </div>
+
+      </ng-container>
+    </div>
+
+    <!-- Divider + Sign Out -->
+    <div class="sign-out-section">
+      <hr>
+      <a class="menu-link sign-out" (click)="logout()">
+        <div class="icon-box">
+          <i class="fa-solid fa-sign-out-alt"></i>
+        </div>
+        <span>Sign out</span>
+      </a>
+    </div>
+
+  </div>
+</ion-content>

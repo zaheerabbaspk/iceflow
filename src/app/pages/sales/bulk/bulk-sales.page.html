@@ -1,0 +1,166 @@
+<ion-content style="--background: #d2d6de;">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+  <div class="bulk-wrapper max-w-[1300px] mx-auto px-4 py-6 min-h-screen no-print">
+    <div class="mb-4 text-left">
+      <button routerLink="/dashboard" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <i class="fa-solid fa-arrow-left"></i> Back
+      </button>
+    </div>
+
+    <!-- Header Card (Dito Copy) -->
+    <div
+      class="header-card mb-6 flex justify-between items-center bg-white p-3 rounded-2xl shadow-sm border border-slate-100/50">
+      <div class="flex items-center gap-2 pl-2">
+        <i class="fa-solid fa-bolt text-slate-800 text-lg"></i>
+        <h1 class="text-lg font-bold text-slate-800 m-0">Bulk Sales</h1>
+      </div>
+      <div class="flex items-center gap-3 pr-2">
+        <div class="relative bg-white rounded-lg border border-slate-200 px-2 py-1 flex items-center gap-1 shadow-sm">
+          <input type="date" [(ngModel)]="saleDate"
+            class="text-[12px] font-bold text-slate-500 border-0 bg-transparent outline-none" style="width: 120px;">
+          <i class="fa-solid fa-calendar-days text-slate-400 text-sm"></i>
+        </div>
+        <button routerLink="/sales/list"
+          class="h-9 px-4 bg-[#1e293b] text-white rounded-xl font-bold flex items-center gap-2 text-[12px] shadow-sm hover:bg-[#0f172a] transition">
+          <i class="fa-solid fa-list text-[14px]" style="color: white !important;"></i> Sales List
+        </button>
+      </div>
+    </div>
+
+    <!-- Dark Navy Input Header (Dito Copy) -->
+    <div class="input-header-bar bg-[#2d3748] p-5 rounded-[1.5rem] shadow-2xl mb-8 border-b-[4px] border-[#1a202c]">
+      <div class="flex flex-wrap md:flex-nowrap gap-2 items-end">
+
+        <!-- Customer Search -->
+        <div class="grow-[2] min-w-[180px]">
+          <label
+            class="block text-[7.5px] font-bold text-[#a0aec0] uppercase tracking-[0.1em] mb-1.5 ml-2">CUSTOMER</label>
+          <div class="relative">
+            <select #customerSelect [(ngModel)]="newEntry.customer_name" (change)="itemInput.focus()" (keyup.enter)="itemInput.focus()"
+              class="w-full h-9 bg-white border-0 rounded-xl px-4 font-bold text-slate-700 focus:outline-none focus:ring-0 shadow-sm text-[12px] appearance-none">
+              <option value="">Search...</option>
+              <option *ngFor="let c of customers" [value]="c.name">{{c.name}}</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Item -->
+        <div class="grow-[1] min-w-[120px]">
+          <label class="block text-[7.5px] font-bold text-[#a0aec0] uppercase tracking-[0.1em] mb-1.5 ml-2">ITEM</label>
+          <input #itemInput type="text" [(ngModel)]="newEntry.item_name" (change)="updateCurrentRate()" (keyup.enter)="remarksInput.focus()"
+            class="w-full h-9 bg-white border-0 rounded-xl px-4 font-bold text-slate-700 focus:outline-none focus:ring-0 shadow-sm text-[12px]">
+        </div>
+
+        <!-- Remarks -->
+        <div class="grow-[1.5] min-w-[120px]">
+          <label
+            class="block text-[7.5px] font-bold text-[#a0aec0] uppercase tracking-[0.1em] mb-1.5 ml-2">REMARKS</label>
+          <input #remarksInput type="text" [(ngModel)]="newEntry.remarks" (keyup.enter)="qtyInput.focus()"
+            class="w-full h-9 bg-white border-0 rounded-xl px-4 font-bold text-slate-700 focus:outline-none focus:ring-0 shadow-sm text-[12px]">
+        </div>
+
+        <!-- Qty -->
+        <div class="w-14">
+          <label
+            class="block text-[7.5px] font-bold text-[#a0aec0] uppercase tracking-[0.1em] mb-1.5 text-center">QTY</label>
+          <input #qtyInput type="number" [(ngModel)]="newEntry.qty" (input)="calculateNewEntry()" (blur)="checkBlank('qty')" (keyup.enter)="rateInput.focus()"
+            class="w-full h-9 bg-white border-0 rounded-xl px-2 font-bold text-slate-700 focus:outline-none focus:ring-0 shadow-sm text-[12px] text-center">
+        </div>
+
+        <!-- Rate -->
+        <div class="w-24">
+          <label
+            class="block text-[7.5px] font-bold text-[#a0aec0] uppercase tracking-[0.1em] mb-1.5 text-center">RATE</label>
+          <input #rateInput type="number" [(ngModel)]="newEntry.rate" (input)="calculateNewEntry()" (blur)="checkBlank('rate')" (keyup.enter)="discInput.focus()"
+            class="w-full h-9 bg-white border-0 rounded-xl px-2 font-bold text-slate-700 focus:outline-none focus:ring-0 shadow-sm text-[12px] text-center">
+        </div>
+
+        <!-- Disc -->
+        <div class="w-14">
+          <label
+            class="block text-[7.5px] font-bold text-[#a0aec0] uppercase tracking-[0.1em] mb-1.5 text-center">DISC%</label>
+          <input #discInput type="number" [(ngModel)]="newEntry.disc_perc" (input)="calculateNewEntry()" (blur)="checkBlank('disc_perc')" (keyup.enter)="receivedInput.focus()"
+            class="w-full h-9 bg-white border-0 rounded-xl px-2 font-bold text-slate-700 focus:outline-none focus:ring-0 shadow-sm text-[12px] text-center">
+        </div>
+
+        <!-- Total -->
+        <div class="w-24">
+          <label
+            class="block text-[7.5px] font-bold text-[#a0aec0] uppercase tracking-[0.1em] mb-1.5 text-center">TOTAL</label>
+          <input type="number" [value]="newEntry.amount" readonly
+            class="w-full h-9 bg-[#e2e8f0] border-0 rounded-xl px-2 font-black text-slate-500 outline-none text-[12px] text-center cursor-not-allowed focus:outline-none focus:ring-0">
+        </div>
+
+        <!-- Received -->
+        <div class="w-20">
+          <label
+            class="block text-[7.5px] font-bold text-[#a0aec0] uppercase tracking-[0.1em] mb-1.5 text-center">RECEIVED</label>
+          <input #receivedInput type="number" [(ngModel)]="newEntry.cash_received" (input)="calculateNewEntry()" (blur)="checkBlank('cash_received')" (keyup.enter)="addRow()"
+            class="w-full h-9 bg-white border-0 rounded-xl px-2 font-bold text-slate-700 focus:outline-none focus:ring-0 shadow-sm text-[12px] text-center">
+        </div>
+
+        <!-- Add Button -->
+        <div class="min-w-[80px]">
+          <button (click)="addRow()" class="w-full h-9 text-white rounded-xl font-bold text-[13px] active:scale-95"
+            style="background-color: #28a745 !important; color: white !important;">
+            + ADD
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Table Section (Flat List - Dito Copy) -->
+    <div class="mb-32">
+      <table class="w-full border-collapse">
+        <thead>
+          <tr class="bg-[#dfe6ec] text-slate-500 font-bold text-[11px] uppercase tracking-widest">
+            <th class="p-3 text-left pl-6 w-1/4">Customer</th>
+            <th class="p-3 text-center w-1/6">Item</th>
+            <th class="p-3 text-center w-1/12">QTY</th>
+            <th class="p-3 text-center w-1/6">Total</th>
+            <th class="p-3 text-center w-1/6">Paid</th>
+            <th class="p-3 text-right pr-12 w-1/12">Action</th>
+          </tr>
+        </thead>
+        <tbody class="text-[14px]">
+          <tr *ngFor="let r of rows; let i = index" class="border-b border-white/20">
+            <td class="p-4 pl-6 font-bold text-slate-800">{{r.customer_name}}</td>
+            <td class="p-4 text-center text-slate-600 font-medium">{{r.item_name}}</td>
+            <td class="p-4 text-center font-bold text-slate-500">{{r.qty}}</td>
+            <td class="p-4 text-center font-bold text-slate-800">{{r.amount | number:'1.2-2'}}</td>
+            <td class="p-4 text-center font-bold text-[#28a745]">{{r.cash_received | number:'1.2-2'}}</td>
+            <td class="p-4 text-right pr-12">
+              <button (click)="removeRow(i)" class="p-1.5 text-red-500 rounded-lg">
+                <i class="fa-solid fa-trash text-sm"></i>
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="rows.length === 0">
+            <td colspan="6" class="p-20 text-center text-slate-300 italic font-medium">No records added yet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Sticky Bottom Summary Bar -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white py-3 px-6 z-[1001] border-t border-slate-200 no-print"
+      style="box-shadow: 0 -4px 20px rgba(0,0,0,0.12);">
+      <div class="max-w-[1300px] mx-auto flex items-center justify-between px-6">
+        <div class="flex items-center gap-12 text-[15px] font-extrabold text-slate-800">
+          <span>Qty: {{getTotalQty()}}</span>
+          <span class="text-[#3182ce]">Net: {{getTotalNet() | number:'1.2-2'}}</span>
+          <span class="text-[#28a745]">Rec: {{getTotalRec() | number:'1.2-2'}}</span>
+        </div>
+        <button (click)="postBulkSales()"
+          class="text-white px-12 h-10 rounded-lg font-black text-[14px] active:scale-95"
+          style="background-color: #28a745 !important; color: white !important;">
+          POST ALL (F2)
+        </button>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

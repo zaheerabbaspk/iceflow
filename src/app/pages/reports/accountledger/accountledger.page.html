@@ -1,0 +1,212 @@
+<ion-content class="bg-[#f8fafc]">
+  <div class="report-wrapper p-4 sm:p-8 max-w-[95%] mx-auto">
+    
+    <div class="mb-4 text-left no-print">
+      <button routerLink="/reports" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <i class="fas fa-arrow-left"></i> Back
+      </button>
+    </div>
+
+    <!-- Header Area -->
+    <div class="flex justify-between items-center mb-8 no-print">
+      <div>
+        <h2 class="text-2xl font-black text-[#1e293b] m-0 flex items-center gap-3">
+          <ion-icon name="book-outline" class="text-blue-600"></ion-icon>
+          Account Ledger Report
+        </h2>
+        <p class="text-slate-500 text-sm mt-1">Generate detailed financial statements for any account.</p>
+      </div>
+    </div>
+
+    <!-- Filters Content -->
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 mb-8 no-print">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+        
+        <div class="form-group flex-1">
+          <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">Select Account</label>
+          <select [(ngModel)]="selectedAccount" (change)="onAccountChange()" 
+            class="w-full bg-slate-50 border-0 rounded-xl px-4 py-3 font-bold text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none appearance-none cursor-pointer">
+            <option value="">-- Choose Account --</option>
+            <optgroup *ngFor="let group of groupedAccounts" [label]="group.type">
+              <option *ngFor="let acc of group.accounts" [value]="acc.account_name">{{ acc.account_name }}</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">From Date</label>
+          <input type="date" [(ngModel)]="fromDate" 
+            class="w-full bg-slate-50 border-0 rounded-xl px-4 py-3 font-bold text-slate-700 outline-none">
+        </div>
+
+        <div class="form-group">
+          <label class="text-[10px] font-black uppercase text-slate-400 mb-2 block tracking-widest">To Date</label>
+          <input type="date" [(ngModel)]="toDate" 
+            class="w-full bg-slate-50 border-0 rounded-xl px-4 py-3 font-bold text-slate-700 outline-none">
+        </div>
+
+        <button (click)="loadReport()" [disabled]="isLoading"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-black py-3.5 px-8 rounded-xl shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+          <ion-icon name="search-outline"></ion-icon>
+          {{ isLoading ? 'Loading...' : 'Update Report' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Report Body -->
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden print:shadow-none print:border-none a4-report" *ngIf="selectedAccount">
+      
+      <!-- Print Header (Visible only on print) -->
+      <div class="hidden print:block p-8 border-b-2 border-slate-900 text-center mb-6">
+        <h1 class="text-4xl font-black text-slate-900 m-0 uppercase tracking-tighter">{{ company.name }}</h1>
+        <p class="text-slate-700 font-bold mt-1 text-sm">{{ company.address }} | Ph: {{ company.phone }}</p>
+        <div class="mt-8 flex justify-between items-end border-t-2 border-slate-900 pt-4">
+          <div class="text-left font-bold">
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Account Statement For</div>
+            <div class="text-2xl font-black text-slate-900">{{ selectedAccount }}</div>
+            <div class="text-xs font-bold text-slate-500 uppercase">{{ selectedType }} Account</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Reporting Period</div>
+            <div class="text-lg font-black text-slate-900">{{ fromDate | date:'dd MMM yyyy' }} — {{ toDate | date:'dd MMM yyyy' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Summary -->
+      <div class="grid grid-cols-1 md:grid-cols-3 border-b border-slate-100 no-print">
+        <div class="p-8 border-r border-slate-100 bg-slate-50/50">
+          <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest">Total Debit (+)</label>
+          <div class="text-3xl font-black text-blue-600 mt-2">Rs {{ totalDebit | number }}</div>
+        </div>
+        <div class="p-8 border-r border-slate-100">
+          <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest">Total Credit (-)</label>
+          <div class="text-3xl font-black text-slate-400 mt-2">Rs {{ totalCredit | number }}</div>
+        </div>
+        <div class="p-8 bg-slate-900 text-white">
+          <label class="text-[10px] font-black uppercase text-slate-400 tracking-widest">Closing Balance</label>
+          <div class="text-3xl font-black mt-2">Rs {{ (openingBalance + totalDebit - totalCredit) | number }} {{ (openingBalance + totalDebit - totalCredit) >= 0 ? 'DR' : 'CR' }}</div>
+        </div>
+      </div>
+
+      <!-- Ledger Table -->
+      <div class="p-4 sm:p-8">
+        <div class="flex justify-between items-center mb-6 no-print">
+          <div class="text-slate-500 font-bold px-4 py-2 bg-slate-100 rounded-full text-xs">
+            Showing {{ ledger.length }} Transactions
+          </div>
+          <!-- Action Buttons -->
+          <div class="flex gap-2">
+            <!-- Print -->
+            <button (click)="printReport()" title="Print Statement"
+              class="h-10 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md">
+              <ion-icon name="print-outline"></ion-icon>
+              <span class="hidden sm:inline">Print</span>
+            </button>
+            <!-- Save PDF -->
+            <button (click)="downloadPDF()" title="Save as PDF"
+              class="h-10 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md shadow-rose-200">
+              <ion-icon name="document-text-outline"></ion-icon>
+              <span class="hidden sm:inline">PDF</span>
+            </button>
+            <!-- WhatsApp Share -->
+            <button (click)="shareWhatsApp()" title="Share on WhatsApp"
+              class="h-10 px-4 bg-green-500 hover:bg-green-600 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md shadow-green-200">
+              <ion-icon name="logo-whatsapp"></ion-icon>
+              <span class="hidden sm:inline">WhatsApp</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="report-table w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-[10px] uppercase tracking-widest">
+                <th rowspan="2" class="px-4 py-4 rounded-tl-xl border-r border-slate-700">Date</th>
+                <th rowspan="2" class="px-4 py-4 border-r border-slate-700">Description</th>
+                <th [attr.colspan]="selectedType === 'Customer' ? 3 : 3" class="px-4 py-2 text-center border-b border-r border-slate-700 bg-blue-900/50">
+                  {{ selectedType === 'Customer' ? 'Quota Sales' : 'Transaction Details' }}
+                </th>
+                <th *ngIf="selectedType === 'Customer'" colspan="3" class="px-4 py-2 text-center border-b border-r border-slate-700 bg-slate-800">
+                  Current Sales
+                </th>
+                <th rowspan="2" class="px-4 py-4 text-right border-r border-slate-700">Debit (+)</th>
+                <th rowspan="2" class="px-4 py-4 text-right border-r border-slate-700">Credit (-)</th>
+                <th rowspan="2" class="px-4 py-4 text-right rounded-tr-xl">Balance</th>
+              </tr>
+              <tr class="bg-slate-800 text-[9px] text-slate-300">
+                <th class="px-2 py-2 text-center border-r border-slate-700">Qty</th>
+                <th class="px-2 py-2 text-center border-r border-slate-700">Rate</th>
+                <th class="px-2 py-2 text-center border-r border-slate-700">Total</th>
+                <th *ngIf="selectedType === 'Customer'" class="px-2 py-2 text-center border-r border-slate-700">Qty</th>
+                <th *ngIf="selectedType === 'Customer'" class="px-2 py-2 text-center border-r border-slate-700">Rate</th>
+                <th *ngIf="selectedType === 'Customer'" class="px-2 py-2 text-center border-r border-slate-700">Total</th>
+              </tr>
+            </thead>
+            <tbody class="text-sm font-semibold">
+              <tr class="bg-slate-50 text-slate-500 border-b border-slate-100 italic">
+                <td class="px-4 py-4 border-r">--</td>
+                <td class="px-4 py-4 border-r">Opening Balance (B/F):</td>
+                <td colspan="6" class="border-r"></td>
+                <td class="px-4 py-4 text-right border-r">--</td>
+                <td class="px-4 py-4 text-right border-r">--</td>
+                <td class="px-4 py-4 text-right font-black">Rs {{ openingBalance | number }}</td>
+              </tr>
+              
+              <tr *ngFor="let row of ledger; let i = index" class="border-b border-slate-100 hover:bg-blue-50/30 transition-all">
+                <td class="px-4 py-4 text-slate-600 border-r">{{ row.date | date:'dd/MM/yyyy' }}</td>
+                <td class="px-4 py-4 text-slate-900 border-r text-[11px] font-bold leading-tight">{{ row.description }}</td>
+                
+                <!-- Quota Columns -->
+                <td class="px-2 py-4 text-center border-r bg-blue-50/20 text-blue-700 font-bold italic">{{ row.quota_qty || '-' }}</td>
+                <td class="px-2 py-4 text-center border-r text-xs text-slate-400 font-medium">{{ row.quota_rate || '-' }}</td>
+                <td class="px-2 py-4 text-center border-r font-black text-blue-600 uppercase">{{ row.quota_total > 0 ? (row.quota_total | number) : '-' }}</td>
+
+                <!-- Market Columns (Only for Customer Quotas) -->
+                <ng-container *ngIf="selectedType === 'Customer'">
+                  <td class="px-2 py-4 text-center border-r bg-slate-50/50 text-slate-600 font-bold italic">{{ row.market_qty || '-' }}</td>
+                  <td class="px-2 py-4 text-center border-r text-xs text-slate-400 font-medium">{{ row.market_rate || '-' }}</td>
+                  <td class="px-2 py-4 text-center border-r font-black text-slate-900 uppercase">{{ row.market_total > 0 ? (row.market_total | number) : '-' }}</td>
+                </ng-container>
+
+                <td class="px-4 py-4 text-right text-blue-700 border-r font-black">Rs {{ row.debit > 0 ? (row.debit | number) : '-' }}</td>
+                <td class="px-4 py-4 text-right text-rose-500 border-r font-black">Rs {{ row.credit > 0 ? (row.credit | number) : '-' }}</td>
+                <td class="px-4 py-4 text-right font-black text-slate-900 bg-slate-50/30">Rs {{ getRunningBalance(i) | number }}</td>
+              </tr>
+
+              <tr *ngIf="ledger.length === 0" class="no-print">
+                <td colspan="5" class="py-20 text-center text-slate-300 italic font-medium">No transactions found for the selected period.</td>
+              </tr>
+            </tbody>
+            <tfoot class="print:bg-slate-900 print:text-white">
+              <tr class="bg-slate-900 text-white font-black">
+                <td colspan="2" class="px-4 py-6 rounded-bl-xl uppercase text-[10px] tracking-widest text-right">Final Summary Totals</td>
+                <td class="px-2 py-6 text-center border-l border-slate-700 font-black italic">{{ totalQty || 0 }}</td>
+                <td class="px-2 py-6 text-center border-l border-slate-700 opacity-30">-</td>
+                <td class="px-2 py-6 text-center border-l border-slate-700 text-blue-200">Sum</td>
+                
+                <ng-container *ngIf="selectedType === 'Customer'">
+                  <td class="px-2 py-6 text-center border-l border-slate-700 font-bold italic">{{ totalMarketQty || 0 }}</td>
+                  <td class="px-2 py-6 text-center border-l border-slate-700 opacity-30">-</td>
+                  <td class="px-2 py-6 text-center border-l border-slate-700 text-slate-400">Sum</td>
+                </ng-container>
+
+                <td class="px-4 py-6 text-right border-l border-slate-700">Rs {{ totalDebit | number }}</td>
+                <td class="px-4 py-6 text-right border-l border-slate-700">Rs {{ totalCredit | number }}</td>
+                <td class="px-4 py-6 text-right rounded-br-xl border-l border-slate-700 bg-blue-600 shadow-inner">Rs {{ (openingBalance + totalDebit - totalCredit) | number }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Empty State -->
+    <div class="flex flex-col items-center justify-center py-32 opacity-20" *ngIf="!selectedAccount">
+      <ion-icon name="book-outline" class="text-9xl mb-4"></ion-icon>
+      <p class="text-xl font-bold uppercase tracking-[0.2em]">Select an account to view report</p>
+    </div>
+
+  </div>
+</ion-content>

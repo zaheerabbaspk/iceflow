@@ -1,0 +1,30 @@
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-5px); }
+}
+
+.animate-shake {
+  animation: shake 0.4s ease-in-out;
+}
+
+/* Custom styles complementing Tailwind */
+:host {
+  --bg-gradient: linear-gradient(180deg, #2d73a6 0%, #458dbf 100%);
+}
+
+.login-container {
+  background: var(--bg-gradient);
+  min-height: 100vh;
+}
+
+/* Custom styles complementing Tailwind */
+:host {
+  --bg-gradient: linear-gradient(180deg, #32719d 0%, #4c92c5 100%);
+}
+
+.login-container {
+  background: var(--bg-gradient);
+  min-height: 100vh;
+}

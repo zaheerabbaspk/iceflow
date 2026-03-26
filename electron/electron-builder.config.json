@@ -1,0 +1,26 @@
+{
+  "appId": "com.iceflow.app",
+  "productName": "Iceflow",
+  "directories": {
+    "buildResources": "resources",
+    "output": "dist"
+  },
+  "files": [
+    "assets/**/*",
+    "build/**/*",
+    "capacitor.config.*",
+    "app/**/*"
+  ],
+  "nsis": {
+    "allowElevation": true,
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Iceflow"
+  },
+  "win": {
+    "target": "nsis",
+    "icon": "assets/appIcon.ico"
+  }
+}

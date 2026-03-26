@@ -1,0 +1,165 @@
+/* Sidebar styles — matching PHP header.php exactly */
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.sidebar-content {
+  --background: #ffffff;
+}
+
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: 10px;
+}
+
+.menu-items {
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* --- MENU LINKS --- */
+.menu-link {
+  display: flex;
+  align-items: center;
+  padding: 14px 15px;
+  text-decoration: none;
+  color: #333;
+  font-weight: 600;
+  font-size: 16px;
+  transition: 0.2s;
+  cursor: pointer;
+  outline: none;
+  position: relative;
+}
+
+.menu-link:hover {
+  background: #e3f2fd;
+}
+
+.menu-link.active {
+  background: #e3f2fd;
+  color: #3498db;
+}
+
+/* --- ICON BOX --- */
+.icon-box {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: 0.3s;
+}
+
+.icon-box i {
+  font-size: 17px;
+  color: #2c3e50;
+  transition: 0.3s;
+}
+
+/* Hover animation: icon spin with color-changing border */
+@keyframes oneSpin {
+  0% {
+    transform: rotate(0deg);
+    border-color: #3498db;
+    box-shadow: 0 0 5px #3498db;
+  }
+
+  50% {
+    border-color: #9b59b6;
+    box-shadow: 0 0 10px #9b59b6;
+  }
+
+  100% {
+    transform: rotate(360deg);
+    border-color: #27ae60;
+    box-shadow: 0 0 5px #27ae60;
+  }
+}
+
+.menu-link:hover .icon-box,
+.menu-link:focus .icon-box {
+  animation: oneSpin 0.8s ease-in-out forwards;
+}
+
+.menu-link.active .icon-box {
+  border-color: #3498db;
+}
+
+.menu-link.active .icon-box i {
+  color: #2c3e50;
+}
+
+/* --- DROPDOWN ARROW --- */
+.dropdown-arrow {
+  font-size: 12px;
+  color: #999;
+  margin-left: auto;
+  transition: transform 0.3s;
+}
+
+.dropdown-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* --- DROPDOWN CONTAINER --- */
+.dropdown-container {
+  display: none;
+  background: #fdfdfd;
+  border-left: 4px solid #3498db;
+  margin-bottom: 5px;
+}
+
+.dropdown-container.show {
+  display: block;
+}
+
+.dropdown-container .menu-link.sub-link {
+  padding-left: 30px;
+  font-size: 15px;
+}
+
+/* --- SIGN OUT --- */
+.sign-out-section {
+  padding: 0 0 10px 0;
+}
+
+.sign-out-section hr {
+  border: 0;
+  height: 1px;
+  background: #eee;
+  margin: 10px 15px;
+}
+
+.menu-link.sign-out {
+  color: #e74c3c;
+}
+
+.menu-link.sign-out:hover {
+  background: #ffeaea;
+}
+
+.menu-link.sign-out .icon-box i {
+  color: #e74c3c;
+}
+
+/* Custom scrollbar */
+.menu-items::-webkit-scrollbar {
+  width: 5px;
+}
+
+.menu-items::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.menu-items::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 10px;
+}

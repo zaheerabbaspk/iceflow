@@ -1,0 +1,142 @@
+
+<ion-content class="bg-slate-100">
+  <div class="min-h-full flex items-center justify-center p-4">
+    
+    <div class="w-full max-w-[500px]">
+      <div class="mb-4 text-left">
+        <button routerLink="/settings" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+          <ion-icon name="arrow-back-outline"></ion-icon> Back
+        </button>
+      </div>
+      
+      <!-- Premium Registration Card (More Compact) -->
+      <div class="bg-white rounded-2xl shadow-lg border-l-4 border-emerald-600 overflow-hidden">
+        
+        <div class="p-6 sm:p-8">
+          
+          <div class="flex items-center justify-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-emerald-50 rounded-xl flex items-center justify-center">
+              <i class="fa-solid fa-user-plus text-xl text-emerald-600"></i>
+            </div>
+            <h2 class="text-2xl font-black text-slate-800 tracking-tight">Employee Registration</h2>
+          </div>
+
+          <div class="space-y-4">
+            
+            <!-- Full Name -->
+            <div class="space-y-1">
+              <label class="block text-xs font-black text-slate-700 ml-1">Full Name</label>
+              <input type="text" [(ngModel)]="newItem.name" placeholder="Enter name"
+                     class="w-full bg-white border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500 transition-all placeholder:text-slate-300">
+            </div>
+
+            <!-- Designation / Role -->
+            <div class="space-y-1">
+              <div class="flex justify-between items-end ml-1">
+                <label class="text-xs font-black text-slate-700">Designation / Role</label>
+                <button (click)="toggleRoleInput()" class="text-[9px] font-black uppercase tracking-widest text-emerald-600 border border-emerald-200 px-2 py-0.5 rounded hover:bg-emerald-50 transition">
+                  {{ showRoleInput ? 'Cancel' : '+ Add New Role' }}
+                </button>
+              </div>
+
+              <!-- Inline New Role Input -->
+              <div *ngIf="showRoleInput" class="flex gap-2 mb-2 animate-in slide-in-from-top-2">
+                <input type="text" [(ngModel)]="newRoleName" placeholder="Role Name"
+                       class="flex-1 bg-slate-50 border-2 border-emerald-100 rounded-xl px-4 py-2 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500 transition-all">
+                <button (click)="addNewRole()" class="bg-emerald-600 text-white px-4 rounded-xl font-bold text-xs uppercase tracking-widest">Add</button>
+              </div>
+
+              <div class="relative custom-role-dropdown" *ngIf="!showRoleInput">
+                <button type="button" (click)="toggleDropdown()"
+                        class="w-full bg-white border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none flex items-center justify-between hover:border-emerald-500 transition-all cursor-pointer">
+                  <span>{{ newItem.role || 'Select Role' }}</span>
+                  <ion-icon name="chevron-down-outline" [ngClass]="{'rotate-180': isDropdownOpen}" class="transition-transform text-slate-400"></ion-icon>
+                </button>
+
+                <!-- Dropdown Menu -->
+                <div *ngIf="isDropdownOpen" 
+                     class="absolute top-full left-0 w-full mt-1 bg-white border border-slate-100 rounded-xl shadow-xl z-[100] max-h-[200px] overflow-y-auto py-1 animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div *ngFor="let role of roles" 
+                       class="flex items-center justify-between px-4 py-2.5 hover:bg-emerald-50 cursor-pointer group transition-colors border-b border-slate-50 last:border-0"
+                       (click)="selectRole(role)">
+                    <span class="font-bold text-slate-700 text-xs group-hover:text-emerald-700">{{ role }}</span>
+                    <button type="button" 
+                            (click)="deleteRole(role, $event)"
+                            class="w-7 h-7 rounded-lg text-slate-200 hover:text-red-500 hover:bg-red-50 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
+                      <ion-icon name="close-circle-outline" class="text-lg"></ion-icon>
+                    </button>
+                  </div>
+                  <div *ngIf="roles.length === 0" class="p-4 text-center text-slate-400 text-[10px] font-bold uppercase tracking-widest">
+                    No roles found
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Phone Number -->
+              <div class="space-y-1">
+                <label class="block text-xs font-black text-slate-700 ml-1">Phone Number</label>
+                <input type="text" [(ngModel)]="newItem.phone" placeholder="03xx-xxxxxxx"
+                       class="w-full bg-white border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500 transition-all">
+              </div>
+
+              <!-- Join Date -->
+              <div class="space-y-1">
+                <label class="block text-xs font-black text-slate-700 ml-1">Joining Date</label>
+                <input type="date" [(ngModel)]="newItem.join_date"
+                       class="w-full bg-white border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-slate-800 outline-none focus:border-emerald-500 transition-all uppercase">
+              </div>
+            </div>
+
+            <!-- Monthly Salary -->
+            <div class="space-y-1">
+              <label class="block text-xs font-black text-slate-700 ml-1">Monthly Salary (Rs.)</label>
+              <input type="number" [(ngModel)]="newItem.salary" placeholder="0"
+                     class="w-full bg-white border-2 border-slate-100 rounded-xl px-4 py-3 text-sm font-bold text-emerald-700 outline-none focus:border-emerald-500 transition-all text-lg">
+            </div>
+
+            <!-- Save Button -->
+            <button (click)="saveItem()" 
+                    class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-xl font-black text-base tracking-widest shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all uppercase mt-4">
+              SAVE EMPLOYEE
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Quick List Preview (More Compact) -->
+      <div class="mt-6 bg-white/60 backdrop-blur-sm rounded-2xl p-4 border border-white/50">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Recently Added</h3>
+          <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[9px] font-black tracking-tight">{{ employees.length }} TOTAL</span>
+        </div>
+        <div class="divide-y divide-slate-100">
+          <div *ngFor="let emp of employees.slice(-3).reverse()" class="py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center font-black text-slate-400 text-[10px]">
+                {{ emp.id }}
+              </div>
+              <div>
+                <div class="text-xs font-black text-slate-800 leading-tight">{{ emp.name }}</div>
+                <div class="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">{{ emp.role }} • Rs. {{ emp.salary | number }}</div>
+              </div>
+            </div>
+            <div class="flex gap-0.5">
+              <button (click)="editItem(emp)" class="p-1.5 text-slate-400 hover:text-blue-500 transition scale-90"><ion-icon name="create-outline"></ion-icon></button>
+              <button (click)="deleteItem(emp.id!)" class="p-1.5 text-slate-400 hover:text-red-500 transition scale-90"><ion-icon name="trash-outline"></ion-icon></button>
+            </div>
+          </div>
+          <div *ngIf="employees.length === 0" class="py-4 text-center text-[10px] font-bold text-slate-400 italic">
+            No employees in directory yet.
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</ion-content>

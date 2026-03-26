@@ -1,0 +1,322 @@
+<ion-content>
+  <div class="main-wrapper">
+
+    <div class="mb-4 text-left">
+      <button routerLink="/dashboard" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <div class="header-flex">
+      <h2><i class="fas fa-shopping-cart"></i> New Purchase Entry</h2>
+      <div class="flex gap-2">
+        <button routerLink="/purchases/list"
+          class="h-10 px-4 bg-[#1e293b] text-white rounded-xl font-bold flex items-center gap-2 text-sm shadow-md hover:bg-[#0f172a] transition">
+          <ion-icon name="list-outline" class="text-xl"></ion-icon> Purchase List
+        </button>
+        <button (click)="printReceipt()" *ngIf="purchase.items.length > 0"
+          class="h-10 px-5 bg-blue-600 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-blue-700 transition shadow-md shadow-blue-200">
+          <ion-icon name="print-outline"></ion-icon> Print
+        </button>
+      </div>
+    </div>
+
+    <!-- Master Info Card -->
+    <div class="info-card">
+      <div class="form-group">
+        <label><i class="fas fa-calendar-alt"></i> Date</label>
+        <input type="date" class="input-ctrl" [(ngModel)]="purchase.purchase_date">
+      </div>
+      <div class="form-group">
+        <label>Inv #</label>
+        <input type="text" class="input-ctrl" [value]="purchase.invoice_no" readonly style="background: #f8f9fa;">
+      </div>
+      <div class="form-group">
+        <label>Bill Number</label>
+        <input type="text" class="input-ctrl" id="billNoInput" [(ngModel)]="purchase.bill_no"
+          placeholder="Enter Bill #">
+      </div>
+      <div class="form-group relative" style="grid-column: span 2;">
+        <label class="form-group-label">
+          <span>Supplier / Account</span>
+          <span class="text-xs text-orange-500 font-extrabold" *ngIf="filteredSuppliers.length > 0">
+            Records Found: {{ filteredSuppliers.length }}
+          </span>
+        </label>
+
+        <div class="selector-box" id="supplierSelector" tabindex="0" (click)="toggleSupplierDropdown()"
+          (keydown.space)="handleSelectorKey($event, 'supplier')"
+          (keydown.enter)="handleSelectorKey($event, 'supplier')">
+          <span class="selected-val" [class.placeholder]="!purchase.supplier_name">
+            {{ purchase.supplier_name || 'Select Supplier' }}
+          </span>
+          <ion-icon name="chevron-down-outline" class="ms-auto"></ion-icon>
+        </div>
+
+        <div class="dropdown-menu border-glow" *ngIf="showSupplierDropdown">
+          <div class="search-wrap">
+            <input type="text" [(ngModel)]="supplierSearchTerm" (input)="filterSuppliers()"
+              (keydown)="handleSearchKeyDown($event, 'supplier')" placeholder="Search Supplier..."
+              class="dropdown-search-input" autofocus>
+          </div>
+          <div class="dropdown-items-list">
+            <div class="dropdown-item" *ngFor="let s of filteredSuppliers; let i = index"
+              [class.active]="i === highlightedIndex" (click)="selectSupplier(s)">
+              <div class="item-title">{{ s?.supplier_name }}</div>
+              <div class="item-sub">Bal: Rs. {{ (s?.balance !== undefined ? s?.balance : s?.opening_balance) | number }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main-content-layout">
+
+      <!-- Left Column: Entry & Table -->
+      <div class="left-column">
+        <div class="entry-card">
+          <div class="entry-grid">
+            <div class="form-group relative">
+              <label>Item Name</label>
+              <div class="selector-box" id="itemSelector" tabindex="0" (click)="toggleProductDropdown()"
+                (keydown.space)="handleSelectorKey($event, 'product')"
+                (keydown.enter)="handleSelectorKey($event, 'product')">
+                <span class="selected-val" [class.placeholder]="!currentItem.name">
+                  {{ currentItem.name || 'Select Item' }}
+                </span>
+                <ion-icon name="chevron-down-outline" class="ms-auto"></ion-icon>
+              </div>
+
+              <!-- Product Dropdown -->
+              <div class="dropdown-menu border-glow" *ngIf="showProductDropdown">
+                <div class="search-wrap">
+                  <input type="text" [(ngModel)]="productSearchTerm" (input)="filterProducts()"
+                    (keydown)="handleSearchKeyDown($event, 'product')" placeholder="Search Item..."
+                    class="product-search-input" autofocus>
+                </div>
+                <div class="dropdown-items-list">
+                  <div class="dropdown-item" *ngFor="let p of filteredProducts; let i = index"
+                    [class.active]="i === highlightedIndex" (click)="selectProduct(p)">
+                    <div class="item-title">{{ p.item_name }}</div>
+                    <div class="item-sub">Purchase Rate: Rs. {{ p.purchase_rate || p.item_price }}</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Description</label>
+              <input type="text" class="input-ctrl" [(ngModel)]="currentItem.desc" placeholder="Description">
+            </div>
+
+            <div class="form-group">
+              <label>QTY</label>
+              <input type="number" class="input-ctrl" id="itemQtyInput" [(ngModel)]="currentItem.qty"
+                (input)="calculateItemTotal()" placeholder="">
+            </div>
+
+            <div class="form-group">
+              <label>Rate</label>
+              <input type="number" class="input-ctrl" id="itemRateInput" [(ngModel)]="currentItem.rate"
+                (input)="calculateItemTotal()" placeholder="">
+            </div>
+
+            <div class="form-group">
+              <label>Disc <input type="checkbox" [(ngModel)]="currentItem.is_percent" (change)="calculateItemTotal()">
+                %</label>
+              <input type="number" class="input-ctrl" id="itemDiscInput" [(ngModel)]="currentItem.disc"
+                (input)="calculateItemTotal()" value="0">
+            </div>
+
+            <div class="form-group">
+              <label>Total</label>
+              <input type="text" class="input-ctrl" [value]="currentItem.total | number:'1.2-2'" readonly
+                style="background:#f8f9fa; font-weight:bold; color:var(--primary);">
+            </div>
+          </div>
+
+          <table class="purchase-table">
+            <thead>
+              <tr>
+                <th width="35%">Item Name</th>
+                <th width="20%">Description</th>
+                <th>QTY</th>
+                <th>Rate</th>
+                <th>Disc</th>
+                <th>Total</th>
+                <th width="80px">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of purchase.items; let i = index">
+                <td>{{ item.name }}</td>
+                <td>{{ item.desc || '-' }}</td>
+                <td>{{ item.qty }}</td>
+                <td>{{ item.rate | number:'1.2-2' }}</td>
+                <td>{{ item.disc }}{{ item.is_percent ? '%' : '' }}</td>
+                <td style="font-weight: 700;">{{ item.total | number:'1.2-2' }}</td>
+                <td>
+                  <i class="fas fa-edit btn-row-edit"
+                    (click)="removeItem(i); currentItem = item; calculateItemTotal()"></i>
+                  <i class="fas fa-trash btn-row-del" (click)="removeItem(i)"></i>
+                </td>
+              </tr>
+              <tr *ngIf="purchase?.items?.length === 0">
+                <td colspan="7" style="text-align:center; padding:50px; color:#94a3b8;">
+                  Add items to complete the purchase entry
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="remarks-box">
+          <label style="font-weight:bold; color:var(--primary);"><i class="fas fa-comment-alt"></i> Purchase
+            Remarks</label>
+          <textarea [(ngModel)]="purchase.remarks" placeholder="Enter any specific notes..."></textarea>
+        </div>
+      </div>
+
+      <!-- Right Column: Summary & Save -->
+      <div class="right-column">
+        <div class="payment-card">
+          <div class="pay-row">
+            <span>Gross Bill:</span>
+            <span>Rs. {{ purchase.total_amount | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="pay-row">
+            <span>Disc: <input type="checkbox" [(ngModel)]="purchase.is_total_percent" (change)="updateGrandTotal()">
+              %</span>
+            <input type="number" class="pay-input" id="totalDiscInput" [(ngModel)]="purchase.discount"
+              (input)="updateGrandTotal()" placeholder="0">
+          </div>
+
+          <div class="pay-row">
+            <span>Cash Paid:</span>
+            <input type="number" class="pay-input" id="cashPaidInput" [(ngModel)]="purchase.cash_paid"
+              (input)="updateGrandTotal()" placeholder="0">
+          </div>
+
+          <div class="pay-row">
+            <span>Prev. Balance:</span>
+            <span>Rs. {{ supplierBalance | number:'1.2-2' }}</span>
+          </div>
+
+          <div class="pay-row total-row">
+            <span>Remaining:</span>
+            <span>Rs. {{ getRemaining() | number:'1.2-2' }}</span>
+          </div>
+
+          <button class="btn-save" (click)="postPurchase()">
+            <i class="fas fa-save"></i> SAVE PURCHASE
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ICEFLOW STYLE MODAL ALERT -->
+  <ion-modal [isOpen]="alertOpen" (didDismiss)="onAlertDismiss()" class="iceflow-alert-modal">
+    <ng-template>
+      <div class="modal-body-container" [class]="alertType">
+        <div class="status-glow"></div>
+        <div class="alert-icon-container">
+          <ion-icon [name]="getAlertIcon()"></ion-icon>
+        </div>
+        <div class="alert-text">
+          <h1>{{ alertHeader }}</h1>
+          <p>{{ alertMsg }}</p>
+        </div>
+        <div class="alert-footer">
+          <button (click)="onAlertDismiss()">OK, GOT IT</button>
+        </div>
+      </div>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Standardized Thermal Receipt (Print Only) -->
+  <div class="thermal-receipt print-only" *ngIf="company">
+    <div class="receipt-header">
+      <h1>{{ company.name }}</h1>
+      <p>{{ company.phone }}</p>
+    </div>
+    
+    <div class="receipt-info">
+      <span>Bill#: {{ purchase.invoice_no }}</span>
+      <span>Date: {{ purchase.purchase_date | date:'dd-MMM-yy hh:mm a' }}</span>
+    </div>
+    <div class="receipt-info">
+      <span>Supplier: {{ purchase.supplier_name }}</span>
+    </div>
+
+    <table class="receipt-table">
+      <thead>
+        <tr>
+          <th>Sr <span class="urdu-label">نمبر</span></th>
+          <th>ITEMS <span class="urdu-label">تفصیل تمیر</span></th>
+          <th>Qty <span class="urdu-label">مقدار</span></th>
+          <th>Rate <span class="urdu-label">ریٹ</span></th>
+          <th>Disc <span class="urdu-label">ڈسکاؤنٹ</span></th>
+          <th class="text-right">Amount <span class="urdu-label">کل رقم</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of purchase.items; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>{{ item.name }}</td>
+          <td>{{ item.qty }}</td>
+          <td>{{ item.rate }}</td>
+          <td>{{ item.disc }}</td>
+          <td class="text-right font-bold">{{ item.total | number:'1.0-0' }}</td>
+        </tr>
+        <tr class="font-bold border-top">
+          <td>Total</td>
+          <td></td>
+          <td>{{ getItemsTotalQty() }}</td>
+          <td>--</td>
+          <td>{{ getItemsTotalDisc() }}</td>
+          <td class="text-right">{{ getItemsTotal() | number:'1.0-0' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="receipt-totals">
+      <div class="total-row">
+        <span>BillAmount:</span>
+        <span>{{ getItemsTotal() | number:'1.0-0' }}</span>
+      </div>
+      <div class="total-row" *ngIf="purchase.discount">
+        <span>Extra Disc:</span>
+        <span>{{ purchase.discount | number:'1.0-0' }}</span>
+      </div>
+      <div class="total-row grand-total">
+        <span>NetTotal:</span>
+        <span>{{ purchase.total_amount | number:'1.0-0' }}</span>
+      </div>
+      <div class="total-row">
+        <span>Cash Paid:</span>
+        <span>{{ purchase.cash_paid || 0 | number:'1.0-0' }}</span>
+      </div>
+      <div class="total-row">
+        <span>Prev. Balance:</span>
+        <span>{{ supplierBalance | number:'1.0-0' }}</span>
+      </div>
+      <div class="total-row grand-total">
+        <span>Remaining:</span>
+        <span>{{ getRemaining() | number:'1.0-0' }}</span>
+      </div>
+    </div>
+
+    <div class="receipt-barcode">
+      <div class="barcode-placeholder"></div>
+      <p>{{ purchase.invoice_no }}</p>
+    </div>
+
+    <div class="receipt-footer">
+      Developed by SITSBOOK.COM
+    </div>
+  </div>
+</ion-content>

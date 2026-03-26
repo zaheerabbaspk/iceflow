@@ -1,0 +1,7 @@
+{
+  "name": "iceflow",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

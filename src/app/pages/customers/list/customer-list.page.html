@@ -1,0 +1,122 @@
+<ion-content class="bg-slate-100">
+  <div class="max-w-[1000px] mx-auto p-4 sm:p-6">
+    <div class="mb-4 text-left">
+      <button routerLink="/customers/add"
+        class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-black text-slate-800 m-0 flex items-center gap-3">
+        <ion-icon name="people-outline" class="text-blue-600"></ion-icon>
+        Customer Directory
+      </h2>
+    </div>
+    <!-- Action Bar -->
+    <div class="flex flex-col-reverse md:flex-row justify-between items-stretch md:items-center gap-4 mb-8">
+      <div class="relative flex-1 max-w-full md:max-w-md">
+        <ion-icon name="search-outline"
+          class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></ion-icon>
+        <input type="text" [(ngModel)]="searchTerm" (input)="filterCustomers()"
+          placeholder="Search by name, phone or zone..."
+          class="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all text-base text-slate-800 shadow-sm">
+      </div>
+      <a routerLink="/customers/add"
+        class="inline-flex items-center justify-center gap-2 px-6 py-3 bg-blue-600 text-white font-black rounded-xl hover:bg-blue-700 transition-colors shadow-lg shadow-blue-600/20">
+        <ion-icon name="add-outline" class="text-xl"></ion-icon> Add Customer
+      </a>
+    </div>
+
+    <!-- PC Table View (md and up) -->
+    <div class="hidden md:block bg-white rounded-2xl shadow-xs overflow-hidden border border-slate-100">
+      <table class="w-full border-collapse">
+        <thead>
+          <tr class="bg-slate-50 border-b border-slate-100">
+            <th class="p-4 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest">Customer Name</th>
+            <th class="p-4 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest">Zone/Area</th>
+            <th class="p-4 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest">Contact</th>
+            <th class="p-4 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest">Balance (Rs)</th>
+            <th class="p-4 text-right text-[11px] font-black text-slate-500 uppercase tracking-widest">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredCustomers"
+            class="border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
+            <td class="p-4">
+              <div class="font-bold text-slate-800">{{ row.name }}</div>
+              <div class="text-[11px] text-slate-400">{{ row.owner_name }}</div>
+            </td>
+            <td class="p-4">
+              <span
+                class="inline-block px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black uppercase tracking-tight mb-1">{{
+                row.zone }}</span>
+              <div class="text-[11px] text-slate-400 italic">{{ row.area }}</div>
+            </td>
+            <td class="p-4">
+              <div class="text-[13px] text-slate-700 font-medium">{{ row.phone }}</div>
+            </td>
+            <td class="p-4 font-black">
+              <span [class.text-red-500]="(row.opening_balance || 0) > 0"
+                [class.text-slate-400]="(row.opening_balance || 0) <= 0">
+                {{ row.opening_balance | number }}
+              </span>
+            </td>
+            <td class="p-4">
+              <div class="flex justify-end gap-2 text-xl">
+                <ion-button fill="clear" color="primary" (click)="editCustomer(row.id)">
+                  <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" color="medium" (click)="printLedger(row.id)">
+                  <ion-icon name="print-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+                <ion-button fill="clear" color="danger" (click)="confirmDelete(row)">
+                  <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+                </ion-button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="filteredCustomers.length === 0">
+            <td colspan="5" class="p-20 text-center text-slate-400 italic">No customers found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile Card View (up to md) -->
+    <div class="md:hidden space-y-4">
+      <div *ngFor="let row of filteredCustomers" class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-blue-600">
+        <div class="flex justify-between items-start mb-4">
+          <div>
+            <h4 class="text-lg font-black text-slate-800 m-0">{{ row.name }}</h4>
+            <span
+              class="inline-block px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black uppercase tracking-tight mt-2">{{
+              row.zone }}</span>
+          </div>
+          <div class="text-lg font-black" [class.text-red-500]="(row.opening_balance || 0) > 0"
+            [class.text-slate-400]="(row.opening_balance || 0) <= 0">
+            Rs. {{ row.opening_balance | number }}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-sm text-slate-500 mb-6 font-medium">
+          <ion-icon name="call-outline"></ion-icon> {{ row.phone }}
+        </div>
+        <div class="flex gap-2">
+          <ion-button expand="block" fill="outline" class="flex-1 font-bold" (click)="editCustomer(row.id)">
+            <ion-icon name="create-outline" slot="start"></ion-icon> Edit
+          </ion-button>
+          <ion-button expand="block" fill="outline" color="medium" class="flex-1 font-bold"
+            (click)="printLedger(row.id)">
+            <ion-icon name="print-outline" slot="start"></ion-icon> Print
+          </ion-button>
+          <ion-button fill="solid" color="danger" class="w-[60px] font-bold" (click)="confirmDelete(row)">
+            <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+      <div *ngIf="filteredCustomers.length === 0" class="p-10 text-center text-slate-400 italic text-sm">
+        No customers found.
+      </div>
+    </div>
+
+  </div>
+</ion-content>

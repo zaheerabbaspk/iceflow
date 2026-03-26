@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* @import '@ionic/angular/css/palettes/dark.system.css'; */
+
+/* Ensure Ionic overlays stay on top as well */
+ion-alert,
+ion-modal,
+ion-popover,
+ion-action-sheet,
+ion-loading,
+ion-toast {
+  z-index: 11000 !important;
+}
+
+/* Ensure the topbar stays below alerts */
+.topbar {
+  z-index: 900 !important;
+}
+
+/* Basic SweetAlert container positioning to be over Ionic */
+.swal2-container {
+  z-index: 20000 !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: 100vh !important;
+  width: 100vw !important;
+}
+
+/* Prevent SweetAlert2 from collapsing Ionic's full height structure */
+/* MAXIMUM SPECIFICITY: Double classes override SweetAlert's dynamically injected <style> tags */
+html.swal2-height-auto.swal2-height-auto,
+body.swal2-height-auto.swal2-height-auto,
+body.swal2-height-auto.swal2-shown {
+  height: 100% !important;
+}
+
+/* Hardcore CSS Anti-Collapse: ensure ion-app never collapses when swal opens */
+body.swal2-shown ion-app,
+body.swal2-shown ion-content,
+body.swal2-shown .ion-page,
+body.swal2-shown ion-router-outlet {
+  display: block !important;
+  height: 100% !important;
+}
+
+/* Prevent SweetAlert from aggressively hiding the scrollbar on body which shifts layout */
+body.swal2-shown.swal2-shown {
+  padding-right: 0 !important;
+  overflow: visible !important;
+}
+
+/* Re-establish standard Ionic layout structure */
+ion-app {
+  --background: #f1f4f9;
+}
+
+/* Global Legacy Style Resets (Dito Copy) */
+*:focus,
+*:active,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+}
+
+.print-only {
+  display: none;
+}
+
+/* --- SWEETALERT2 CUSTOM PREMIUM DESIGN --- */
+.swal2-confirm {
+  background-color: #6d42e6 !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  padding: 10px 32px !important;
+  font-weight: 600 !important;
+  box-shadow: 0 4px 12px rgba(109, 66, 230, 0.25) !important;
+  border: none !important;
+  transition: all 0.2s ease;
+}
+
+.swal2-confirm:hover {
+  background-color: #5c35c9 !important;
+  transform: translateY(-1px);
+}
+
+.swal2-cancel {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border-radius: 6px !important;
+  padding: 10px 32px !important;
+  font-weight: 600 !important;
+  border: none !important;
+}
+
+.swal2-cancel:hover {
+  background-color: #e2e8f0 !important;
+}
+
+.swal2-title {
+  color: #334155 !important;
+  font-weight: 800 !important;
+  font-size: 24px !important;
+  margin-bottom: 8px !important;
+}
+
+.swal2-html-container {
+  color: #64748b !important;
+  font-weight: 500 !important;
+  font-size: 14px !important;
+}
+
+/* Ensure the check icon and others have premium scaling */
+.swal2-icon {
+  transform: scale(0.9);
+}
+
+/* --- GLOBAL PRINT STYLES --- */
+@media print {
+  @page {
+    margin: 0.5cm !important;
+  }
+
+  /* 
+   * CRITICAL PRINT RESET:
+   * 1. Hide EVERYTHING by default using visibility
+   * 2. Only show the .thermal-receipt and its children
+   * This prevents Ionic "ghost" pages from appearing in the background.
+   */
+  body * {
+    visibility: hidden !important;
+  }
+
+  /* Restore visibility ONLY for the receipt and its ancestors */
+  .thermal-receipt, 
+  .thermal-receipt * {
+    visibility: visible !important;
+  }
+
+  /* Move the receipt to the very top left of the actual print page */
+  .thermal-receipt {
+    display: block !important;
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: 99999 !important;
+    background: white !important;
+  }
+
+  /* Also hide any standard headers/footers */
+  .topbar,
+  ion-menu,
+  app-sidebar,
+  .no-print,
+  .preview-header {
+    display: none !important;
+  }
+
+  ion-content::part(scroll) {
+    position: static !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body,
+  ion-app,
+  .main-shell-content,
+  ion-router-outlet,
+  .ion-page,
+  ion-content {
+    background: white !important;
+    --background: white !important;
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    position: static !important;
+  }
+}

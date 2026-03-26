@@ -1,0 +1,94 @@
+<ion-content class="jvl-bg">
+  <div class="jvl-container">
+
+    <div class="mb-4 text-left">
+      <button routerLink="/dashboard" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon> Back
+      </button>
+    </div>
+
+    <!-- Header -->
+    <div class="jvl-card jvl-header-card">
+      <div class="jvl-header flex justify-between items-start w-full">
+        <div>
+          <h1 class="jvl-title">
+            <ion-icon name="book-outline" class="jvl-title-icon"></ion-icon>
+            Journal Voucher List
+          </h1>
+        </div>
+      </div>
+        <div class="jvl-header-actions">
+          <button class="jvl-excel-btn" (click)="exportExcel()">
+            <ion-icon name="document-text-outline"></ion-icon>
+            EXCEL
+          </button>
+          <button class="jvl-new-btn" routerLink="/vouchers/jv">
+            + NEW VOUCHER
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="jvl-card jvl-filters-card">
+      <div class="jvl-filters">
+        <div class="jvl-filter-group">
+          <label class="jvl-label">FROM</label>
+          <input type="date" [(ngModel)]="fromDate" (change)="applyFilters()" class="jvl-date-input" placeholder="mm/dd/yyyy">
+        </div>
+        <div class="jvl-filter-group">
+          <label class="jvl-label">TO</label>
+          <input type="date" [(ngModel)]="toDate" (change)="applyFilters()" class="jvl-date-input" placeholder="mm/dd/yyyy">
+        </div>
+        <div class="jvl-filter-group jvl-search-group">
+          <label class="jvl-label">SEARCH VOUCHERS</label>
+          <input type="text" [(ngModel)]="searchTerm" (input)="applyFilters()" 
+                 placeholder="Search JV# or Account Name" class="jvl-search-input">
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="jvl-card jvl-table-card">
+      <div class="jvl-table-wrapper">
+        <table class="jvl-table">
+          <thead>
+            <tr>
+              <th class="jvl-th">JV#</th>
+              <th class="jvl-th">DATE</th>
+              <th class="jvl-th">ACCOUNTS (DOUBLE ENTRY)</th>
+              <th class="jvl-th">NARRATION</th>
+              <th class="jvl-th jvl-th-right">TOTAL AMOUNT</th>
+              <th class="jvl-th jvl-th-center">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let v of filteredVouchers" class="jvl-row">
+              <td class="jvl-td jvl-td-jvnum">{{ v.voucher_number }}</td>
+              <td class="jvl-td jvl-td-date">{{ formatDate(v.date) }}</td>
+              <td class="jvl-td jvl-td-accounts">
+                <div *ngFor="let acc of v.accounts" class="jvl-account-line">
+                  <span [class.jvl-cr]="acc.type === 'Cr'" [class.jvl-dr]="acc.type === 'Dr'">
+                    {{ acc.name }} ({{ acc.type }}): {{ acc.amount | number:'1.2-2' }}
+                  </span>
+                </div>
+              </td>
+              <td class="jvl-td jvl-td-narration">{{ v.narration }}</td>
+              <td class="jvl-td jvl-td-right jvl-td-amount">{{ v.total_amount | number:'1.2-2' }}</td>
+              <td class="jvl-td jvl-td-center">
+                <button class="jvl-action-btn jvl-delete-btn" (click)="deleteVoucher(v.localId)">
+                  <ion-icon name="trash-outline"></ion-icon>
+                </button>
+              </td>
+
+            </tr>
+            <tr *ngIf="filteredVouchers.length === 0">
+              <td colspan="6" class="jvl-td jvl-empty">No vouchers found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

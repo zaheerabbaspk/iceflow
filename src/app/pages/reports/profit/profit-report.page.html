@@ -1,0 +1,171 @@
+<ion-content class="bg-[#f8fafc]">
+  <div class="report-container">
+    
+    <div class="mb-4 text-left no-print">
+      <button routerLink="/reports" class="h-10 px-5 bg-white text-slate-600 border border-slate-200 rounded-xl font-bold flex items-center gap-2 hover:bg-slate-50 transition shadow-sm">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        <span>Back</span>
+      </button>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="report-header flex justify-between items-start no-print">
+      <div class="header-info">
+        <h3><ion-icon name="analytics-outline" class="me-2 text-primary"></ion-icon> Profit & Loss Analysis</h3>
+        <p class="text-muted">{{ company.name }} | {{ company.address }}</p>
+      </div>
+      <div class="header-actions flex gap-2">
+        <button (click)="printReport()" title="Print"
+          class="h-10 px-4 bg-slate-800 hover:bg-slate-900 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md">
+          <ion-icon name="print-outline"></ion-icon>
+          <span class="hidden sm:inline">Print</span>
+        </button>
+        <button (click)="downloadPDF()" title="Save as PDF"
+          class="h-10 px-4 bg-rose-600 hover:bg-rose-700 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md shadow-rose-200">
+          <ion-icon name="document-text-outline"></ion-icon>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
+        <button (click)="shareWhatsApp()" title="Share on WhatsApp"
+          class="h-10 px-4 bg-green-500 hover:bg-green-600 text-white rounded-xl flex items-center gap-2 font-bold text-sm transition shadow-md shadow-green-200">
+          <ion-icon name="logo-whatsapp"></ion-icon>
+          <span class="hidden sm:inline">WhatsApp</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="filter-controls no-print mb-6">
+      <div class="filter-group-row">
+        <div class="date-picker-group">
+          <label>From Date</label>
+          <input type="date" [(ngModel)]="fromDate" class="date-input">
+        </div>
+        <div class="date-picker-group">
+          <label>To Date</label>
+          <input type="date" [(ngModel)]="toDate" class="date-input">
+        </div>
+        <button class="btn-primary-update" (click)='loadProfit()'>
+            <ion-icon name="sync-outline"></ion-icon> Update
+        </button>
+      </div>
+    </div>
+
+    <div class="a4-report" *ngIf="summary">
+      <!-- Print Only Header -->
+      <div class="hidden print:block p-8 border-b-2 border-slate-900 text-center mb-6">
+        <h1 class="text-4xl font-black text-slate-900 m-0 uppercase tracking-tighter">{{ company.name }}</h1>
+        <p class="text-slate-700 font-bold mt-1 text-sm">{{ company.address }} | Ph: {{ company.phone }}</p>
+        <div class="mt-8 flex justify-between items-end border-t-2 border-slate-900 pt-4 text-left">
+          <div>
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Financial Report</div>
+            <div class="text-2xl font-black text-slate-900">Profit & Loss Statement</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Reporting Period</div>
+            <div class="text-lg font-black text-slate-900">{{ fromDate | date:'dd MMM yyyy' }} — {{ toDate | date:'dd MMM yyyy' }}</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- KPI Stats -->
+      <div class="stats-grid grid-3 no-print">
+        <div class="kpi-card-premium">
+          <div class="kpi-info">
+            <label>Total Revenue</label>
+            <div class="amount">Rs {{ summary.totalSales | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-icon sales"><ion-icon name="cart"></ion-icon></div>
+        </div>
+
+        <div class="kpi-card-premium">
+          <div class="kpi-info">
+            <label>Total Expenses</label>
+            <div class="amount">Rs {{ summary.totalExpenses | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-icon expense"><ion-icon name="wallet"></ion-icon></div>
+        </div>
+
+        <div class="kpi-card-premium profit-border">
+          <div class="kpi-info">
+            <label>Net Profit</label>
+            <div class="amount text-success">Rs {{ summary.netProfit | number:'1.2-2' }}</div>
+          </div>
+          <div class="kpi-icon profit"><ion-icon name="trending-up"></ion-icon></div>
+        </div>
+      </div>
+
+      <!-- Detail Rows -->
+      <div class="dashboard-row mt-4">
+        <div class="white-card">
+          <div class="card-title text-uppercase letter-spacing-1">
+             <ion-icon name="receipt-outline"></ion-icon> P&L Summary Breakdown
+          </div>
+          <div class="pl-table-container">
+            <table class="pl-table">
+              <tr>
+                <td class="label">Gross Ice Revenue</td>
+                <td class="text-end fw-bold">Rs {{ summary.totalSales | number:'1.2-2' }}</td>
+              </tr>
+              <tr>
+                <td class="label">Stock & Raw Purchase</td>
+                <td class="text-end text-danger">- {{ summary.totalPurchase | number:'1.2-2' }}</td>
+              </tr>
+              <tr>
+                <td class="label">Operating Costs (Elec/Labr)</td>
+                <td class="text-end text-danger">- {{ summary.operatingCosts | number:'1.2-2' }}</td>
+              </tr>
+              <tr class="total-profit-row">
+                <td class="fw-bold text-success text-uppercase">Final Calculated Profit</td>
+                <td class="text-end fw-extrabold text-success fs-18">Rs {{ summary.netProfit | number:'1.2-2' }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <div class="white-card">
+          <div class="card-title text-uppercase letter-spacing-1">
+             <ion-icon name="pie-chart-outline"></ion-icon> Expense Contribution
+          </div>
+          <div class="expense-share-container">
+             <div class="share-chart-mock">
+                <div class="share-segment" *ngFor="let item of summary.expenseBreakdown" 
+                     [style.width.%]="(item.value / (summary.totalSales || 1)) * 100" 
+                     [style.background-color]="item.color"
+                     [title]="item.label">
+                </div>
+             </div>
+             <div class="share-legend">
+                <div class="legend-item" *ngFor="let item of summary.expenseBreakdown">
+                   <div class="legend-meta">
+                      <span class="dot" [style.background-color]="item.color"></span>
+                      <span class="label">{{ item.label }}</span>
+                   </div>
+                   <span class="value">Rs {{ item.value | number:'1.0-0' }}</span>
+                </div>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly Trend Section -->
+      <div class="white-card mt-4 no-print">
+        <div class="card-title text-uppercase letter-spacing-1">
+           <ion-icon name="stats-chart-outline"></ion-icon> Weekly Performance Trend
+        </div>
+        <div class="trend-chart-container">
+           <div class="trend-bars">
+              <div class="trend-bar-group" *ngFor="let wk of summary.weeklyTrends">
+                 <div class="bar-wrapper">
+                    <div class="bar" [style.height.%]="(wk.value / (summary.totalSales/2 || 1)) * 100">
+                       <span class="bar-value">Rs {{ wk.value | number:'1.0-0' }}</span>
+                    </div>
+                 </div>
+                 <div class="wk-label">{{ wk.label }}</div>
+              </div>
+           </div>
+        </div>
+        <p class="text-muted small mt-4 italic">* Weekly performance is based on invoice generation date and volume.</p>
+      </div>
+
+    </div>
+  </div>
+</ion-content>

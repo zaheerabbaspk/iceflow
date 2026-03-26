@@ -1,0 +1,104 @@
+<ion-content class="bg-slate-50">
+    <div class="dashboard-content p-4 no-print">
+      <!-- Header always visible -->
+      <div class="dashboard-header flex justify-between items-center w-full mb-6">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-blue-500"></i>
+          <span class="font-bold text-slate-700">Business Analytics Overview</span>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="!(summary$ | async)" class="flex flex-col items-center justify-center py-20 opacity-40">
+        <ion-spinner name="crescent" color="primary"></ion-spinner>
+        <p class="text-xs font-bold mt-4 tracking-widest text-slate-500">SYNCHRONIZING DATA...</p>
+      </div>
+
+      <!-- Dashboard Data -->
+      <ng-container *ngIf="summary$ | async as summary">
+        <div class="gauge-section">
+          <a routerLink="/settlements" class="gauge-card">
+            <div class="gauge-wrapper">
+              <div class="gauge-bg"></div>
+              <div class="gauge-inner"></div>
+              <div class="needle"
+                [style.transform]="'translateX(-50%) rotate(' + getRotation(summary.debtors, 1000000) + 'deg)'"></div>
+              <div class="needle-pivot"></div>
+            </div>
+            <div class="amount-label">TOTAL DEBTORS</div>
+            <div class="amount-big">{{ summary.debtors | currency:'Rs. ':'symbol':'1.0-0' }}</div>
+          </a>
+
+          <a routerLink="/purchases/list" class="gauge-card">
+            <div class="gauge-wrapper">
+              <div class="gauge-bg"></div>
+              <div class="gauge-inner"></div>
+              <div class="needle"
+                [style.transform]="'translateX(-50%) rotate(' + getRotation(summary.creditors, 1000000) + 'deg)'"></div>
+              <div class="needle-pivot"></div>
+            </div>
+            <div class="amount-label">TOTAL CREDITORS</div>
+            <div class="amount-big">{{ summary.creditors | currency:'Rs. ':'symbol':'1.0-0' }}</div>
+          </a>
+
+          <div class="gauge-card">
+            <div class="gauge-wrapper">
+              <div class="gauge-bg"></div>
+              <div class="gauge-inner"></div>
+              <div class="needle"
+                [style.transform]="'translateX(-50%) rotate(' + getRotation(summary.sales_month, 2000000) + 'deg)'">
+              </div>
+              <div class="needle-pivot"></div>
+            </div>
+            <div class="amount-label">SALES (THIS MONTH)</div>
+            <div class="amount-big">{{ summary.sales_month | currency:'Rs. ':'symbol':'1.0-0' }}</div>
+          </div>
+
+          <div class="gauge-card" *ngIf="canSeeProfit">
+            <div class="gauge-wrapper">
+              <div class="gauge-bg"></div>
+              <div class="gauge-inner"></div>
+              <div class="needle"
+                [style.transform]="'translateX(-50%) rotate(' + getRotation(summary.net_profit, 1000000) + 'deg)'">
+              </div>
+              <div class="needle-pivot"></div>
+            </div>
+            <div class="amount-label">NET PROFIT</div>
+            <div class="amount-big">{{ summary.net_profit | currency:'Rs. ':'symbol':'1.0-0' }}</div>
+          </div>
+        </div>
+
+        <div class="kpi-section">
+          <a routerLink="/vouchers/cr" class="kpi-card">
+            <i class="fa-solid fa-wallet kpi-icon" style="color: #2c3e50;"></i>
+            <span class="kpi-label">CASH IN HAND</span>
+            <span class="kpi-value">{{ summary.cash_in_hand | currency:'Rs. ':'symbol':'1.0-0' }}</span>
+          </a>
+
+          <a routerLink="/vouchers/bank-ledger" class="kpi-card">
+            <i class="fa-solid fa-building-columns kpi-icon" style="color: #2c3e50;"></i>
+            <span class="kpi-label">CASH AT BANK</span>
+            <span class="kpi-value">{{ summary.cash_at_bank | currency:'Rs. ':'symbol':'1.0-0' }}</span>
+          </a>
+
+          <a routerLink="/products/add" class="kpi-card">
+            <i class="fa-solid fa-boxes-stacked kpi-icon" style="color: #2c3e50;"></i>
+            <span class="kpi-label">STOCK INVENTORY</span>
+            <span class="kpi-value">{{ summary.stock_items | number }} Items</span>
+          </a>
+
+          <a routerLink="/reports" class="kpi-card">
+            <i class="fa-solid fa-triangle-exclamation kpi-icon" style="color:#e74c3c;"></i>
+            <span class="kpi-label">LIABILITIES</span>
+            <span class="kpi-value">{{ summary.liabilities | currency:'Rs. ':'symbol':'1.0-0' }}</span>
+          </a>
+
+          <a routerLink="/settings" class="kpi-card">
+            <i class="fa-solid fa-hand-holding-dollar kpi-icon" style="color:#f1c40f;"></i>
+            <span class="kpi-label">OWNER EQUITY</span>
+            <span class="kpi-value">{{ summary.equity | currency:'Rs. ':'symbol':'1.0-0' }}</span>
+          </a>
+        </div>
+      </ng-container>
+    </div>
+  </ion-content>

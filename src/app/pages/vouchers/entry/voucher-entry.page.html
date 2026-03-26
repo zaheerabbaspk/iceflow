@@ -1,0 +1,223 @@
+<ion-content style="--background: #d2d6de;">
+  <div class="max-w-[950px] mx-auto px-4 py-6">
+
+    <!-- Page Title Bar -->
+    <div class="flex justify-between items-center mb-6 no-print">
+      <div class="flex items-center gap-4">
+        <button [routerLink]="['/vouchers/list', type]"
+          class="h-9 px-4 bg-white text-slate-600 border border-slate-200 rounded-lg font-bold flex items-center gap-2 text-[12px] shadow-sm hover:bg-slate-50 transition">
+          <i class="fa-solid fa-arrow-left"></i> Back
+        </button>
+        <h2 class="text-xl font-extrabold text-[#2c3e50] flex items-center gap-2 m-0 leading-none">
+          <i class="fa-solid fa-file-invoice-dollar text-lg"></i>
+          {{ isEdit ? 'Edit' : 'New' }} {{ pageTitle }}
+        </h2>
+      </div>
+      <div class="flex gap-2">
+        <button (click)="printVoucher()"
+          class="h-9 px-4 bg-white text-slate-600 border border-slate-200 rounded-lg font-bold flex items-center gap-2 text-[12px] shadow-sm hover:bg-slate-50 transition">
+          <i class="fa-solid fa-print text-sm"></i> Print
+        </button>
+        <button [routerLink]="['/vouchers/list', type]"
+          class="h-9 px-4 bg-[#1e293b] text-white rounded-lg font-bold flex items-center gap-2 text-[12px] shadow-sm hover:bg-[#0f172a] transition">
+          <i class="fa-solid fa-list text-sm"></i> LIST
+        </button>
+      </div>
+    </div>
+
+    <!-- Info Card: Date + Voucher Number + Bank -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100/50 p-5 mb-4 no-print">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        <div>
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">RECEIPT DATE</label>
+          <input type="date" [(ngModel)]="voucher.date"
+            class="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 font-bold text-slate-700 text-[13px] focus:outline-none focus:ring-0 shadow-sm">
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">{{ type }} NUMBER</label>
+          <input type="text" [value]="voucher.voucher_number" readonly
+            class="w-full h-10 bg-[#f3f4f6] border border-slate-200 rounded-lg px-3 font-bold text-slate-500 text-[13px] cursor-default focus:outline-none focus:ring-0 shadow-sm">
+        </div>
+        <div *ngIf="type !== 'JV'">
+          <label class="block text-[10px] font-extrabold text-[#0d9488] uppercase tracking-wider mb-1.5">
+            {{ type === 'CR' || type === 'BR' ? 'DEPOSIT TO' : 'WITHDRAW FROM' }}
+          </label>
+          <select [(ngModel)]="voucher.bank_id"
+            class="w-full h-10 bg-white border-2 border-[#0d9488] rounded-lg px-3 font-bold text-slate-700 text-[13px] focus:outline-none focus:ring-0 shadow-sm appearance-none">
+            <option value="">-- Choose Account --</option>
+            <option *ngFor="let b of banks" [value]="b.id">{{ b.name }}</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Entry Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100/50 p-5 mb-4 no-print">
+
+      <!-- Input Row -->
+      <div class="grid grid-cols-[2fr_1.5fr_1fr_80px] gap-3 items-end pb-4 mb-4 border-b border-slate-100">
+        <!-- Account -->
+        <div class="relative">
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">
+            {{ type === 'CR' || type === 'BR' ? 'CREDIT ACCOUNT (RECEIVED FROM)' : 'DEBIT ACCOUNT (PAID TO)' }}
+          </label>
+          <input #accInput type="text" [(ngModel)]="currentRow.account" (input)="filterAccounts()"
+            (click)="filterAccounts()" (keydown.enter)="handleEnter('acc')"
+            placeholder="Search Account/Income..."
+            class="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 font-bold text-slate-700 text-[13px] focus:outline-none focus:ring-0 shadow-sm"
+            autocomplete="off">
+
+          <div class="dropdown-list" *ngIf="showDropdown">
+            <div *ngFor="let group of filteredGroupedAccounts">
+              <div class="dropdown-header">{{ group.type }}</div>
+              <div *ngFor="let name of group.names" class="dropdown-item" (click)="selectAccount(name)">
+                {{ name }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">DESCRIPTION</label>
+          <input #descInput type="text" [(ngModel)]="currentRow.description" (keydown.enter)="handleEnter('desc')"
+            placeholder="Receipt Details"
+            class="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 font-bold text-slate-700 text-[13px] focus:outline-none focus:ring-0 shadow-sm">
+        </div>
+
+        <!-- Amount -->
+        <div>
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">
+            AMOUNT {{ type === 'CR' || type === 'BR' ? 'RECEIVED' : 'PAID' }} (RS.)
+          </label>
+          <input #amtInput type="number" [(ngModel)]="currentRow.amount" (keydown.enter)="handleEnter('amt')"
+            placeholder="0.00"
+            class="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 font-bold text-slate-700 text-[13px] focus:outline-none focus:ring-0 shadow-sm text-right">
+        </div>
+
+        <!-- ENTER Button -->
+        <div>
+          <button class="w-full h-10 bg-[#1e293b] text-white rounded-lg font-extrabold text-[13px] uppercase tracking-wider hover:bg-[#0f172a] transition active:scale-95"
+            (click)="addRow()">
+            ENTER
+          </button>
+        </div>
+      </div>
+
+      <!-- Cheque Fields (Bank types only) -->
+      <div class="grid grid-cols-2 gap-3 items-end pb-4 mb-4 border-b border-slate-100" *ngIf="type === 'BR' || type === 'BP'">
+        <div>
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">CHQ #</label>
+          <input #chqNoInput type="text" [(ngModel)]="currentRow.chq_no" (keydown.enter)="handleEnter('chqNo')"
+            placeholder="Cheque Number"
+            class="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 font-bold text-slate-700 text-[13px] focus:outline-none focus:ring-0 shadow-sm">
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">CHQ DATE</label>
+          <input #chqDateInput type="date" [(ngModel)]="currentRow.chq_date" (keydown.enter)="handleEnter('chqDate')"
+            class="w-full h-10 bg-white border border-slate-200 rounded-lg px-3 font-bold text-slate-700 text-[13px] focus:outline-none focus:ring-0 shadow-sm">
+        </div>
+      </div>
+
+      <!-- Detail Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-white text-[#3182ce] text-[12px] font-extrabold uppercase tracking-wider">
+              <th class="p-3 text-left">Account</th>
+              <th class="p-3 text-left">Description</th>
+              <th *ngIf="type === 'BR' || type === 'BP'" class="p-3 text-center">Chq#</th>
+              <th *ngIf="type === 'BR' || type === 'BP'" class="p-3 text-center">Chq Date</th>
+              <th class="p-3 text-right">Amount</th>
+              <th class="p-3 text-center" width="80">Action</th>
+            </tr>
+          </thead>
+          <tbody class="text-[13px]">
+            <tr *ngFor="let row of voucher.rows; let i = index" class="border-t border-slate-100 hover:bg-slate-50/50">
+              <td class="p-3 font-bold text-slate-800">{{ row.account }}</td>
+              <td class="p-3 text-slate-500">{{ row.description || '-' }}</td>
+              <td *ngIf="type === 'BR' || type === 'BP'" class="p-3 text-center text-slate-500">{{ row.chq_no || '-' }}</td>
+              <td *ngIf="type === 'BR' || type === 'BP'" class="p-3 text-center text-slate-500">{{ row.chq_date ? (row.chq_date | date:'MM/dd/yyyy') : '-' }}</td>
+              <td class="p-3 text-right font-bold text-slate-800">{{ row.amount | number:'1.2-2' }}</td>
+              <td class="p-3 text-center">
+                <button class="text-blue-500 hover:text-blue-700 p-1 me-1" (click)="editRow(i)">
+                  <i class="fa-solid fa-pen-to-square text-sm"></i>
+                </button>
+                <button class="text-red-500 hover:text-red-700 p-1" (click)="removeRow(i)">
+                  <i class="fa-solid fa-trash text-sm"></i>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="voucher.rows.length === 0">
+              <td colspan="6" class="text-center py-16 text-slate-300 italic font-medium">No entries added to this voucher yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Total Row -->
+      <div class="text-right p-3 font-extrabold text-[#0d9488] text-[15px]">
+        Total Received: <span>Rs. {{ totalAmount | number:'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <!-- POST RECEIPT Button -->
+    <button class="w-full h-12 rounded-2xl font-extrabold text-[15px] uppercase tracking-wider flex items-center justify-center gap-2 text-white shadow-xl transition active:scale-[0.98] no-print"
+      style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); box-shadow: 0 10px 30px rgba(40, 167, 69, 0.4);"
+      (click)="saveVoucher()">
+      <i class="fa-solid fa-circle-check text-lg"></i>
+      POST {{ type === 'CR' || type === 'BR' ? 'RECEIPT' : 'PAYMENT' }}
+    </button>
+
+    <!-- Thermal Receipt Template (Print Only) -->
+    <div class="thermal-receipt print-only" id="thermal-receipt">
+      <div class="receipt-header">
+        <h1 class="company-name">{{ company.name }}</h1>
+        <p class="company-info">{{ company.address }}</p>
+        <p class="company-info">Ph: {{ company.phone }}</p>
+        <div class="receipt-title">{{ pageTitle }}</div>
+      </div>
+
+      <div class="receipt-info">
+        <div class="info-row">
+          <span>Voucher #:</span>
+          <span>{{ voucher.voucher_number }}</span>
+        </div>
+        <div class="info-row">
+          <span>Date:</span>
+          <span>{{ voucher.date | date:'dd/MM/yyyy' }}</span>
+        </div>
+      </div>
+
+      <table class="receipt-details">
+        <thead>
+          <tr>
+            <th class="text-left">ACCOUNT / DESCRIPTION</th>
+            <th class="text-right">AMOUNT</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of voucher.rows">
+            <td class="text-left">
+              <div class="font-bold">{{ row.account }}</div>
+              <div class="text-[9px]">{{ row.description || '-' }}</div>
+            </td>
+            <td class="text-right font-bold">{{ row.amount | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="receipt-total">
+        <span>TOTAL AMOUNT:</span>
+        <span>Rs {{ totalAmount | number }}</span>
+      </div>
+
+      <div class="receipt-footer mt-8">
+        <div class="signature-line">Authorized Signature</div>
+        <p class="thank-you">Thank you for your business!</p>
+        <p class="software-credit">Powered by Iceflow ERP</p>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

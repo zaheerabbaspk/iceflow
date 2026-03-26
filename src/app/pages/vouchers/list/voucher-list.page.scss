@@ -1,0 +1,48 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+ion-content {
+    --background: #f0f2f5;
+}
+
+.input-ctrl {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    transition: all 0.2s ease;
+
+    &:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+}
+
+.group:hover {
+    td {
+        border-color: transparent;
+    }
+}
+
+table {
+    border-spacing: 0;
+    width: 100%;
+
+    th {
+        font-weight: 900;
+        color: rgba(255,255,255,0.7);
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+}
